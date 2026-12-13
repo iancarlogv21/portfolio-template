@@ -607,9 +607,10 @@ body {
 
 /* Entrance: each card drops in once, one after another (opacity and transform only) */
 .cert-in {
-  /* both (not backwards): once done each card stays its own ready-drawn GPU layer, so cards
-     coming back into view (scrolling up) are not drawn again. With backwards, scrolling up lagged. */
-  animation: cert-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* backwards (not both): once done, a card is part of the page again instead of its own GPU layer.
+     Twelve held layers each had to be drawn again in the new colors before the theme circle could
+     start (about 190ms on the first switch), and scrolling measured smoother without them too. */
+  animation: cert-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
 @keyframes cert-in {
