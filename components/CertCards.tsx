@@ -222,26 +222,21 @@ export function FeaturedCert({ home = false }: { home?: boolean }) {
 /** One certificate as a plain, light card: the issuer's logo, the title, issuer and date, and
  *  "Verify". No decoration or animation, so a long list scrolls smoothly on any device.
  *  Clicking opens the certificate PDF (or the online credential when there is no PDF). */
-// One grain: a plump leaf shape, pointed at both ends.
-const GRAIN = "M0,-4.6 C2.5,-2.7 2.55,1.9 0,4.6 C-2.55,1.9 -2.5,-2.7 0,-4.6Z";
-const GRAINS = [
-  "translate(7.6 5.9) rotate(30) scale(0.9)",
-  "translate(3.4 13.1) rotate(-4) scale(0.84 0.76)",
-  "translate(7.6 20.3) rotate(-30) scale(0.9)",
-];
+// The bracket around "Verify": three leaves along a curve, ‹ . Light grey at
+// rest; dark when the card is hovered. 14px tall, so it stays small on phones too.
+const LEAF = "M0 -4C2.1 -2.6 2.1 2.6 0 4C-2.1 2.6 -2.1 -2.6 0 -4Z";
+const LEAF_MID = "M0 -4.3C2.3 -2.8 2.3 2.8 0 4.3C-2.3 2.8 -2.3 -2.8 0 -4.3Z";
 
-// A bracket of three grains set along a curve, with small gaps between them: ‹ . Light grey at rest; dark when the
-// card is hovered.
 function Bracket({ right = false }: { right?: boolean }) {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 12 26"
-      className={`h-[21px] w-[10px] fill-zinc-300 group-data-[lift]:fill-zinc-800 dark:fill-zinc-500 dark:group-data-[lift]:fill-zinc-100 ${right ? "-scale-x-100" : ""}`}
+      viewBox="0 0 13 22"
+      className={`h-[14px] w-[8.3px] shrink-0 fill-zinc-300 group-data-[lift]:fill-zinc-800 dark:fill-zinc-500 dark:group-data-[lift]:fill-zinc-100 ${right ? "-scale-x-100" : ""}`}
     >
-      {GRAINS.map((t) => (
-        <path key={t} d={GRAIN} transform={t} />
-      ))}
+      <path d={LEAF} transform="translate(8 5) rotate(46)" />
+      <path d={LEAF_MID} transform="translate(4.6 11) rotate(14)" />
+      <path d={LEAF} transform="translate(8 17) rotate(-30)" />
     </svg>
   );
 }
@@ -299,7 +294,7 @@ export function CertCard({ cert, index = 0 }: { cert: Certification; index?: num
                 ))}
               </span>
             </span>
-            <span className="relative flex items-center gap-2 pt-2.5 font-mono text-[8.5px] uppercase tracking-[0.2em] text-zinc-400 group-data-[lift]:text-zinc-800 dark:text-zinc-400 dark:group-data-[lift]:text-zinc-100">
+            <span className="relative flex items-center gap-1.5 pt-2.5 font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-400 group-data-[lift]:text-zinc-800 dark:text-zinc-400 dark:group-data-[lift]:text-zinc-100">
               <Bracket />
               Verify
               <Bracket right />
