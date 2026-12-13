@@ -69,6 +69,11 @@ html.theme-switching *::after {
   animation-play-state: paused !important;
 }
 
+/* Off-screen blocks sit out the theme switch (Sidebar.tsx sets their exact size, so nothing moves) */
+.theme-skip {
+  content-visibility: hidden !important;
+}
+
 /* Phones switch themes from the full-screen menu: the home page under it can't be seen, so it isn't
    drawn during the sweep (same as under a full page, see .home-covered) */
 @media (max-width: 767px) {

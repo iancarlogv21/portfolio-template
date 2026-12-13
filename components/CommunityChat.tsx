@@ -587,7 +587,7 @@ function ChatPanel({
           <>
             {/* The whole screen (sidebar too) turns into one page with the chat on top; on wide
                 screens the map sits on the right. z above the sidebar (z-100001) and section pages (z-99999).
-                Phones: fully solid, so no text from the page behind shows through the chat. */}
+                Fully solid, so nothing from the page behind shows through (a blur would cost every frame). */}
             <motion.div
               key="backdrop"
               initial={{ opacity: 0 }}
@@ -595,7 +595,7 @@ function ChatPanel({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
               onClick={onClose}
-              className="fixed inset-0 z-[100002] transform-gpu bg-white will-change-[opacity] md:z-[100004] md:bg-white/95 dark:bg-zinc-950 md:dark:bg-zinc-950/95"
+              className="fixed inset-0 z-[100002] transform-gpu bg-white will-change-[opacity] md:z-[100004] dark:bg-zinc-950"
             />
 
             {/* Live map of where everyone is, in the space beside the chat (wide screens only) */}

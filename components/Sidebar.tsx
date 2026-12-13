@@ -70,6 +70,71 @@ function useThemeMode() {
   return { themeMode, setThemeMode, isDarkMode };
 }
 
+/**
+ * The theme switch recolors every element at once, before the circle can start. Big blocks that
+ * are entirely off the screen (about two thirds of the home page) are set aside for that moment:
+ * content-visibility: hidden at their exact current size, so nothing moves and the browser skips
+ * them until the sweep is over. They are then brought back a few per frame (unskipGradually).
+ */
+/** Blocks still waiting to be brought back after the last switch, nearest to the screen first. */
+let pendingSkipped: { el: HTMLElement; size: number }[] = [];
+let unskipFrame = 0;
+
+function unskipNow(item: { el: HTMLElement }) {
+  const { el } = item;
+  el.classList.remove("theme-skip");
+  el.style.containIntrinsicSize = el.dataset.skipSize ?? "";
+  delete el.dataset.skipSize;
+}
+
+function skipOffscreen() {
+  // A switch right after another: bring the last one's blocks back first
+  cancelAnimationFrame(unskipFrame);
+  pendingSkipped.forEach(unskipNow);
+  const out: { el: HTMLElement; size: number; distance: number }[] = [];
+  const vh = window.innerHeight;
+  const top = -100;
+  const bottom = vh + 100;
+  const walk = (el: Element) => {
+    for (const child of el.children) {
+      if (!(child instanceof HTMLElement)) continue;
+      const r = child.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) continue; // not shown
+      if (r.top > bottom || r.bottom < top) {
+        const size = child.getElementsByTagName("*").length;
+        // Big blocks are split into their parts, so each can be brought back in its own frame
+        if (size > 200 && child.children.length > 1) walk(child);
+        // Only blocks worth the trouble (a lone image or line of text costs nothing to restyle)
+        else if (size > 15 && getComputedStyle(child).display !== "inline") {
+          child.dataset.skipSize = child.style.containIntrinsicSize;
+          child.style.containIntrinsicSize = `${r.width}px ${r.height}px`;
+          out.push({ el: child, size, distance: r.top > bottom ? r.top - vh : -r.bottom });
+        }
+      } else {
+        // On screen, or partly: look inside (a scrolling page can hold off-screen parts too)
+        walk(child);
+      }
+    }
+  };
+  walk(document.body);
+  for (const { el } of out) el.classList.add("theme-skip");
+  pendingSkipped = out.sort((a, b) => a.distance - b.distance);
+}
+
+/** After the sweep: the set-aside blocks come back a few at a time, one small restyle per frame. */
+function unskipGradually() {
+  const step = () => {
+    let budget = 220; // elements restyled per frame: a few milliseconds even on a slow phone
+    while (pendingSkipped.length && budget > 0) {
+      const item = pendingSkipped.shift()!;
+      budget -= item.size;
+      unskipNow(item);
+    }
+    if (pendingSkipped.length) unskipFrame = requestAnimationFrame(step);
+  };
+  unskipFrame = requestAnimationFrame(step);
+}
+
 export default function Sidebar({
   onNavigate,
   activeSection,
@@ -137,6 +202,7 @@ export default function Sidebar({
     let held: Animation[] = [];
     const finish = () => {
       root.classList.remove("theme-switching");
+      unskipGradually();
       for (const a of held) if (a.playState === "paused") a.play();
       held = [];
       setIsTransitioning(false);
@@ -151,6 +217,8 @@ export default function Sidebar({
         // Flip the colors right now, inside the callback, so the "after" snapshot is already
         // the new theme (React state alone updates a moment later and caused a flash/jump).
         // Both classes change together, so the page's styles are worked out once, not twice.
+        // Parts of the page outside the screen are left out of that work until the sweep ends.
+        skipOffscreen();
         root.classList.add("theme-switching");
         root.classList.toggle("dark", newDark);
         flushSync(() => setShownMode(mode));
