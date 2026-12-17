@@ -26,23 +26,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Page load diagonal reveal */
-@keyframes diagonalReveal {
-  0% {
-    clip-path: circle(0% at 0% 100%);
-    opacity: 0;
-  }
-  100% {
-    clip-path: circle(150% at 0% 100%);
-    opacity: 1;
-  }
-}
-
-.animate-diagonal-reveal {
-  animation: diagonalReveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Theme switch: one circle grows from the toggle (Sidebar.tsx). The default cross-fade is
+/* Theme switch: one circle grows from the toggle (utils/useThemeSwitch.ts). The default cross-fade is
    turned off so only the circle animates; the old page simply sits underneath. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -102,157 +86,9 @@ html.theme-switching *::after {
   animation-play-state: paused !important;
 }
 
-/* Off-screen blocks sit out the theme switch (Sidebar.tsx sets their exact size, so nothing moves) */
+/* Off-screen blocks sit out the theme switch (utils/useThemeSwitch.ts sets their exact size, so nothing moves) */
 .theme-skip {
   content-visibility: hidden !important;
-}
-
-/* Force GPU Layer Acceleration for Sidebar */
-aside {
-  will-change: transform;
-  transform: translateZ(0);
-}
-/* Monochrome background detail: fine grid + dots, faded toward the edges */
-.bg-detail {
-  --grid-line: rgb(24 24 27 / 0.05);
-  --grid-dot: rgb(24 24 27 / 0.18);
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 24px 24px, 96px 96px, 96px 96px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 100%);
-}
-
-.dark .bg-detail {
-  --grid-line: rgb(250 250 250 / 0.05);
-  --grid-dot: rgb(250 250 250 / 0.14);
-}
-
-/* Soft noise grain for texture */
-.bg-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.035;
-}
-
-.dark .bg-grain {
-  /* Same noise in white (was filter: invert(1), a filter over the whole screen) */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.06;
-}
-
-/* Fixed page background: own compositor layer, isolated from the rest of the page */
-.bg-layer {
-  transform: translateZ(0);
-  contain: strict;
-}
-
-/* Soft top glow (replaces a blur-3xl circle; a gradient costs nothing to scroll) */
-.bg-glow {
-  background: radial-gradient(closest-side, rgb(228 228 231 / 0.5), transparent);
-}
-
-.dark .bg-glow {
-  background: radial-gradient(closest-side, rgb(39 39 42 / 0.3), transparent);
-}
-
-/* ---------- Cursor spotlight on the dot grid ---------- */
-/* A brighter copy of the dots, only visible in a circle around the pointer. */
-.bg-spotlight {
-  /* A small 440px circle that moves with transform. Its dots sit on an inner layer that JS shifts
-     back by the same amount (mod one 24px cell), so they stay lined up with the grid. Both moves
-     are transforms: the GPU does them and nothing is repainted while the mouse moves. */
-  --spot-dot: rgb(24 24 27 / 0.45);
-  --spot-glow: rgb(24 24 27 / 0.05);
-  width: 440px;
-  height: 440px;
-  overflow: hidden;
-  background-image: radial-gradient(circle at center, var(--spot-glow), transparent 70%);
-  mask-image: radial-gradient(circle at center, black, transparent 50%);
-  -webkit-mask-image: radial-gradient(circle at center, black, transparent 50%);
-  opacity: 0;
-  transition: opacity 400ms ease;
-  will-change: transform;
-}
-
-/* No mouse, no spotlight: touch screens skip it and the extra layers it makes over the backdrop */
-@media not all and (hover: hover) and (pointer: fine) {
-  .bg-spotlight {
-    display: none;
-  }
-}
-
-.bg-spotlight-dots {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 464px;
-  height: 464px;
-  background-image: radial-gradient(circle at 1px 1px, var(--spot-dot) 1px, transparent 0);
-  background-size: 24px 24px;
-  will-change: transform;
-}
-
-.bg-spotlight[data-active="true"] {
-  opacity: 1;
-}
-
-.dark .bg-spotlight {
-  --spot-dot: rgb(250 250 250 / 0.4);
-  --spot-glow: rgb(250 250 250 / 0.06);
-}
-
-/* ---------- Rotating light along a border ---------- */
-/* The arc is a big conic-gradient square that turns (rotate runs on the GPU compositor) behind an
-   inner fill, so only a 1px ring of it shows. The old version animated a CSS variable inside the
-   gradient, which made the browser repaint the badge on the main thread every frame. */
-.glow-border {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background-color: rgb(228 228 231); /* zinc-200: the ring's resting color */
-}
-
-.dark .glow-border {
-  background-color: rgb(39 39 42); /* zinc-800 */
-}
-
-.glow-border::before {
-  content: "";
-  position: absolute;
-  z-index: -2;
-  left: 50%;
-  top: 50%;
-  width: 150%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: conic-gradient(transparent 0deg, transparent 250deg, rgb(24 24 27 / 0.55) 310deg, transparent 360deg);
-  animation: glow-spin 4s linear infinite;
-}
-
-.dark .glow-border::before {
-  background: conic-gradient(transparent 0deg, transparent 250deg, rgb(250 250 250 / 0.7) 310deg, transparent 360deg);
-}
-
-/* The badge's face, 1px in from the edge */
-.glow-border::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 1px;
-  border-radius: inherit;
-  background-color: rgb(244 244 245); /* zinc-100 */
-}
-
-.dark .glow-border::after {
-  background-color: rgb(24 24 27); /* zinc-900 */
-}
-
-@keyframes glow-spin {
-  to {
-    rotate: 360deg;
-  }
 }
 
 /* Home content under a full-screen page: skipped entirely by the browser (style, layout, paint,
@@ -271,30 +107,6 @@ aside {
 [data-rest]::before,
 [data-rest] * {
   animation-play-state: paused !important;
-}
-
-/* ---------- "Available" status pulse ---------- */
-@keyframes status-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  80%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-.status-pulse {
-  animation: status-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .glow-border::before,
-  .status-pulse {
-    animation: none;
-  }
 }
 
 /* ---------- Project screenshot scroll preview ---------- */
@@ -383,55 +195,6 @@ aside {
   animation-play-state: paused;
 }
 
-/* ---------- What I do: soft glow on the open row's icon ---------- */
-@keyframes icon-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(24 24 27 / 0.18), 0 0 10px 0 rgb(24 24 27 / 0.1);
-  }
-  50% {
-    box-shadow: 0 0 0 5px rgb(24 24 27 / 0), 0 0 18px 2px rgb(24 24 27 / 0.22);
-  }
-}
-
-@keyframes icon-glow-dark {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(250 250 250 / 0.18), 0 0 10px 0 rgb(250 250 250 / 0.08);
-  }
-  50% {
-    box-shadow: 0 0 0 5px rgb(250 250 250 / 0), 0 0 18px 2px rgb(250 250 250 / 0.2);
-  }
-}
-
-.icon-glow {
-  /* A few pulses when the row opens, then still (an endless box-shadow pulse repaints every frame) */
-  animation: icon-glow 2.4s ease-in-out 3;
-}
-
-.dark .icon-glow {
-  animation-name: icon-glow-dark;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .icon-glow {
-    animation: none;
-  }
-}
-
-/* ---------- Hero photo dots ---------- */
-/* Smooth scaling by default (in-between zoom levels like 80% / 125%), sharp dots when each
-   dot maps to a whole number of screen pixels (100%, 200%, 300%: Windows 100%, phones, retina). */
-.dither-img {
-  image-rendering: auto;
-}
-
-@media (resolution: 1dppx), (resolution: 2dppx), (resolution: 3dppx) {
-  .dither-img {
-    image-rendering: pixelated;
-  }
-}
-
 /* Phone preview: the mobile screenshot glides up and pauses at each section. Its keyframes, with
    the image's own distance written in, come from utils/panKeyframes.tsx and are named in --ps
    (a variable inside keyframes kept Chrome from running them on the GPU). */
@@ -485,28 +248,6 @@ aside {
   .pmap-pulse { opacity: 0; }
 }
 
-/* Community chat open on desktop: the sidebar fades out so the chat is the whole page */
-aside {
-  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-html.community-open aside {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Phone menu text follows the device's own text size setting:
-   iOS Dynamic Type via -apple-system-body (17px by default), Android via the browser's font scale on rem */
-@media (max-width: 767px) {
-  .menu-type {
-    font-size: 1rem;
-  }
-  @supports (font: -apple-system-body) {
-    .menu-type {
-      font: -apple-system-body;
-    }
-  }
-}
-
 /* Photos are view-only: no iOS/Android long-press menu, no dragging, no selecting */
 img,
 video,
@@ -556,22 +297,6 @@ video,
 }
 @media (prefers-reduced-motion: reduce) {
   .orbit-spin, .orbit-counter { animation: none; }
-}
-
-@keyframes glow-breathe { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
-.glow-breathe { animation: glow-breathe 3.6s ease-in-out infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .glow-breathe { animation: none; }
-}
-
-/* Reveal on scroll (lib/reveal.ts): shown straight away when the device asks for less motion */
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
 }
 
 /* App-like touch: no double-tap zoom, no font boosting on rotate, no sideways scroll */
