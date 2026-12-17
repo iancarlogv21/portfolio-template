@@ -399,6 +399,53 @@ export default function CommunitySidebarWidget() {
   );
 }
 
+// A face opens its space (18px: its width less the overlap) while it fades and grows in; the reverse as it leaves
+const faceMotion = {
+  initial: { width: 0, opacity: 0, scale: 0.5 },
+  animate: { width: 18, opacity: 1, scale: 1 },
+  exit: { width: 0, opacity: 0, scale: 0.5 },
+  transition: { duration: 0.5, ease },
+};
+
+/** The chat button of the top bar, with the faces of who is here: up to three and a "+N"
+ *  (styles in components/home/home.css). */
+export function CommunityButton() {
+  const { enabled, viewers, count, open, toggle } = useContext(CommunityContext);
+  const smallPhone = useMediaQuery("(max-width: 420px)"); // room for two faces and the "+N"
+  if (!enabled) return null;
+  const shown = viewers.slice(0, smallPhone ? 2 : MAX_FACES);
+  const extra = viewers.length - shown.length;
+  return (
+    <button
+      type="button"
+      className="who"
+      onClick={toggle}
+      title={`${count} viewing now, open the community chat`}
+      aria-label={`Community chat, ${count} viewing now`}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+    >
+      <MotionConfig reducedMotion="user">
+        <span className="faces">
+          <AnimatePresence>
+            {shown.map((v) => (
+              <motion.span key={v.key} {...faceMotion}>
+                <Avatar seed={v.seed} look={v.look} size={25} />
+              </motion.span>
+            ))}
+            {extra > 0 && (
+              <motion.span key="more" {...faceMotion}>
+                <span className="more">{extra > 99 ? "99+" : `+${extra}`}</span>
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
+      </MotionConfig>
+      <MessagesSquare aria-hidden="true" strokeWidth={1.6} />
+    </button>
+  );
+}
+
 /* ---------- chat panel ---------- */
 
 function ChatPanel({

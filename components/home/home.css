@@ -244,6 +244,78 @@
   :is(.hm, .section-page) .hero-dots { height: 540px; }
 }
 
+/* ---------- Header ---------- */
+.hm header {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--ln);
+}
+.hm .brand {
+  font: 500 14px var(--font-home), sans-serif;
+  white-space: nowrap;
+  font-family: var(--font-home), sans-serif;
+  font-weight: var(--dw);
+  letter-spacing: -.025em;
+  font-size: 15.5px;
+}
+.hm .brand small { margin-top: 3px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--t3); }
+.hm .role { font-size: 14.5px; color: var(--t2); white-space: nowrap; }
+.hm .tools button:hover {
+  background: var(--l2);
+  color: var(--fg);
+}
+.hm .tools { display: flex; align-items: center; }
+.hm .tools button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; color: var(--t2); }
+.hm .tools button svg { width: 17px; height: 17px; }
+.hm .theme-btn { position: relative; }
+.hm .theme-btn svg { grid-area: 1/1; transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.25s; }
+.hm .theme-btn svg:last-child { opacity: 0; transform: rotate(-90deg) scale(0.4); }
+.dark .hm .theme-btn svg:first-child { opacity: 0; transform: rotate(90deg) scale(0.4); }
+.dark .hm .theme-btn svg:last-child { opacity: 1; transform: none; }
+@media (max-width: 767px) {
+  .hm header { height: 60px; padding: 0 16px; }
+  .hm .brand { line-height: 1.15; }
+  .hm .brand small { display: block; }
+}
+@media (min-width: 768px) {
+  .hm header { height: 64px; --side: max(24px, calc((100% - var(--scrollbar, 0px) / var(--zoom)) / 2 - 430px));
+    padding: 0 calc(var(--side) + var(--scrollbar, 0px) / var(--zoom)) 0 var(--side); }
+  /* Equal sides: the role sits exactly in the middle */
+  .hm .brand,
+  .hm .tools { flex: 1 0 0; }
+  .hm .tools { justify-content: flex-end; }
+}
+/* The faces and the chat icon are one button */
+.hm .tools .who { display: flex; align-items: center; gap: 9px; width: auto; padding: 0 9px 0 12px; }
+.hm .faces { display: flex; }
+/* Each face opens its own space as it arrives (CommunityButton), so the others slide over */
+.hm .faces>span { display: flex; justify-content: flex-end; }
+.hm .faces img,
+.hm .faces .more {
+  flex: none;
+  width: 25px;
+  max-width: none; /* or the space each face opens would squeeze it */
+  height: 25px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.hm .faces img { margin-left: -7px; filter: grayscale(1); }
+.hm .faces .more {
+  position: relative; /* over the face before it */
+  display: grid;
+  place-items: center;
+  background: var(--l2);
+  font: 600 10.5px var(--font-home), sans-serif;
+  letter-spacing: -.02em;
+  color: var(--fg);
+}
+
 /* ---------- Projects ---------- */
 .hm .fan { position: relative; display: grid; place-items: center; outline-offset: 8px; }
 .hm .card {
@@ -504,3 +576,8 @@
   .hm .gh-foot p { font-size: 13px; }
   .hm .gh-badges img { width: 30px; height: 30px; }
 }
+
+/* ---------- Top bar on a section page ---------- */
+.hm .brand { display: flex; align-items: center; gap: 8px; }
+.hm .brand svg { width: 17px; height: 17px; color: var(--t2); transition: transform 0.6s var(--sp); }
+.hm .brand:hover svg { transform: translateX(-3px); }
