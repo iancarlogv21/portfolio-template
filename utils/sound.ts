@@ -91,7 +91,7 @@ function getContext() {
   return ctx;
 }
 
-function render(context: AudioContext, layers: Layer[], volume: number, echo?: typeof ECHO) {
+function render(context: BaseAudioContext, layers: Layer[], volume: number, echo?: typeof ECHO) {
   const t = context.currentTime;
   const out = context.createGain();
   out.gain.value = volume;
@@ -151,23 +151,52 @@ function render(context: AudioContext, layers: Layer[], volume: number, echo?: t
       osc.stop(end);
     }
   }
+  if (context instanceof OfflineAudioContext) return; // a recording: gone once it is made
   setTimeout(() => {
     out.disconnect();
     echoNodes.forEach((n) => n.disconnect());
   }, echo ? 1400 : 200);
 }
 
-/** Plays now, or right after the browser lets audio start (first click or key press). */
+/* The light/dark sound plays at the very moment the whole page changes color. Building it from a dozen
+   audio nodes held up the start of the circle on slow phones, so it is recorded once ahead of time
+   (same recipe) and a click only has to start the recording. */
+let toggleRecording: AudioBuffer | null = null;
+
+function recordToggle(context: AudioContext) {
+  try {
+    const studio = new OfflineAudioContext(1, Math.ceil(context.sampleRate * 0.12), context.sampleRate);
+    render(studio, TOGGLE, CLICK_VOLUME);
+    studio.startRendering().then((b) => (toggleRecording = b), () => {});
+  } catch {} // not supported: it is built on the click, as before
+}
+
+function startToggle(context: AudioContext) {
+  if (!toggleRecording) return render(context, TOGGLE, CLICK_VOLUME);
+  const src = context.createBufferSource();
+  src.buffer = toggleRecording;
+  src.connect(context.destination);
+  src.start();
+}
+
+let waiting = 0;
+
+/** Plays now, or right after the browser lets audio start (first click or key press). Only the last
+ *  sound waits: a few swipes before the first tap must not all play at once. */
 function play(layers: Layer[], volume: number, echo?: typeof ECHO) {
   const context = getContext();
   if (!context) return;
   if (context.state === "running") render(context, layers, volume, echo);
-  else context.resume().then(() => render(context, layers, volume, echo), () => {});
+  else {
+    const mine = ++waiting;
+    context.resume().then(() => mine === waiting && render(context, layers, volume, echo), () => {});
+  }
 }
 
 /** Creates the audio context early so the first sound starts without delay. */
 export function preloadSounds() {
-  getContext();
+  const context = getContext();
+  if (context && !toggleRecording) recordToggle(context);
 }
 
 /** Mouse button down on something clickable. */
@@ -193,7 +222,10 @@ export function playToggle() {
   const now = Date.now();
   if (now - lastPlayed < 60) return;
   lastPlayed = now;
-  play(TOGGLE, CLICK_VOLUME);
+  const context = getContext();
+  if (!context) return;
+  if (context.state === "running") startToggle(context);
+  else context.resume().then(() => startToggle(context), () => {});
 }
 
 export const playSound = (type: SoundType) => {
@@ -205,7 +237,7 @@ export const playSound = (type: SoundType) => {
   if (type === "click") play([...PRESS, ...RELEASE.map((l) => ({ ...l, offset: (l.offset ?? 0) + 0.045 }))], CLICK_VOLUME);
 };
 
-/** The sound on/off button: the chime once when sound comes on; turning it off is silent,
+/** The sound on/off button: the chime once when sound comes on; turning it off is silent
  *  (a second, falling chime sounded like an echo). */
 export function playSoundToggle(on: boolean) {
   if (typeof window === "undefined" || !on) return;

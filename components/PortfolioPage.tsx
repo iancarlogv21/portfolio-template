@@ -187,10 +187,15 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
       pressed = null;
       playRelease(kind);
     };
+    // Looked up before the page reacts: what was tapped may have changed by the time the click gets here
+    let tapped = false;
+    const onClickStart = (e: MouseEvent) => {
+      tapped = isClickable(e.target);
+    };
     const onClick = (e: MouseEvent) => {
       if (isThemeOpt(e.target)) return playToggle();
       if (Date.now() - lastMousePress < 800) return; // already played on press
-      if (isClickable(e.target)) playSound("click");
+      if (tapped) playSound("click");
     };
 
     // Hover tick: once per button or link as the mouse enters it (never on phones)
@@ -219,6 +224,7 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
 
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("pointerup", onPointerUp);
+    document.addEventListener("click", onClickStart, true);
     document.addEventListener("click", onClick);
     document.addEventListener("pointerover", onPointerOver);
     document.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -227,6 +233,7 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointerup", onPointerUp);
+      document.removeEventListener("click", onClickStart, true);
       document.removeEventListener("click", onClick);
       document.removeEventListener("pointerover", onPointerOver);
       document.removeEventListener("pointermove", onPointerMove);
