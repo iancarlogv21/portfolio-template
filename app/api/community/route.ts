@@ -31,21 +31,12 @@ function rateLimited(ip: string) {
   return false;
 }
 
-// Masked rather than rejected, so conversation keeps flowing.
-const BLOCKED = [
-  "fuck", "shit", "bitch", "asshole", "bastard", "dick", "pussy", "cunt", "nigga", "nigger", "slut", "whore",
-  "putang", "puta", "tangina", "tang ina", "gago", "gaga", "ulol", "bobo", "tanga", "kupal", "pakyu", "tarantado",
-  "leche", "punyeta", "hayop ka", "pokpok", "kantot", "jakol", "tite", "puke",
-];
-const blockedRe = new RegExp(`(${BLOCKED.map((w) => w.replace(/\s+/g, "\\s*")).join("|")})`, "gi");
-
 function cleanBody(text: string) {
   return text
     .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/(https?:\/\/|www\.)\S+/gi, "[link]")
-    .replace(blockedRe, (m) => m[0] + "*".repeat(Math.max(1, m.length - 1)))
     .slice(0, BODY_MAX);
 }
 
@@ -54,7 +45,6 @@ function cleanNickname(text: string) {
     .replace(/[^\p{L}\p{N} ._-]/gu, "")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(blockedRe, (m) => m[0] + "*".repeat(Math.max(1, m.length - 1)))
     .slice(0, NICK_MAX);
 }
 
