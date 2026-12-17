@@ -2,6 +2,25 @@
 // Single source for every project (home section, all-projects grid, detail panel).
 // Replace the samples with your own projects; screenshots go in /public (see README).
 
+import {
+  Bell,
+  CalendarCheck,
+  ChartColumn,
+  FileText,
+  Languages,
+  LayoutGrid,
+  MessageCircle,
+  Package,
+  Palette,
+  Search,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Terminal,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
 export type ProjectCategory =
   | "websites-apps"
   | "funnels-pages"
@@ -9,6 +28,14 @@ export type ProjectCategory =
   | "console-application"
   | "design"
   | "ecommerce-posters";
+
+/** The project's card in the fan of cards on the home page. */
+export type ProjectCard = {
+  /** Who it is for, under the name. */
+  audience: string;
+  /** Three features: an icon (https://lucide.dev/icons) and two short lines each. */
+  features: [icon: LucideIcon, line1: string, line2: string][];
+};
 
 export type ProjectStatus = "in-progress" | "live" | "open-source";
 
@@ -90,6 +117,8 @@ export interface ProjectItem {
   stack: string[];
   /** Shown as a large tile in the all-projects grid. */
   featured?: boolean;
+  /** Gives the project a card on the home page. Five look best; any number works. */
+  card?: ProjectCard;
   /** Key features, shown as a checklist in the details panel. */
   highlights?: string[];
   /** Optional "Problem → What I built → Result" lines for the detail panel. */
@@ -110,10 +139,19 @@ export const projectCategories: { id: "all" | ProjectCategory; label: string }[]
 ];
 
 export const portfolioItems: ProjectItem[] = [
-  // Apps with `showcase: true` get the large phone + desktop showcase (the first three also
-  // appear as three phones on the home page); the rest are listed below them.
+  // Projects with a `card` are in the fan of cards on the home page, in this order.
+  // On the Projects page, `showcase: true` gets the large phone + desktop showcase; the rest are listed below.
   {
     id: "project-one",
+    icon: "/placeholder/icon-one.svg",
+    card: {
+      audience: "for students",
+      features: [
+        [Smartphone, "Works on", "any phone"],
+        [Bell, "Reminders", "that help"],
+        [ChartColumn, "Progress", "at a glance"],
+      ],
+    },
     year: "2026",
     role: "Solo",
     title: "Project One",
@@ -144,6 +182,15 @@ export const portfolioItems: ProjectItem[] = [
   },
   {
     id: "project-two",
+    icon: "/placeholder/icon-two.svg",
+    card: {
+      audience: "for small businesses",
+      features: [
+        [CalendarCheck, "Takes", "bookings"],
+        [MessageCircle, "Answers", "customers"],
+        [Languages, "Speaks two", "languages"],
+      ],
+    },
     year: "2026",
     role: "Solo",
     title: "Project Two",
@@ -174,6 +221,15 @@ export const portfolioItems: ProjectItem[] = [
   },
   {
     id: "project-three",
+    icon: "/placeholder/icon-three.svg",
+    card: {
+      audience: "for busy teams",
+      features: [
+        [Sparkles, "AI writes", "the first draft"],
+        [FileText, "Reads your", "documents"],
+        [ShieldCheck, "Keeps data", "private"],
+      ],
+    },
     year: "2026",
     role: "Solo",
     title: "Project Three",
@@ -204,14 +260,22 @@ export const portfolioItems: ProjectItem[] = [
   },
   {
     id: "website-sample",
+    icon: "/placeholder/icon-four.svg",
+    card: {
+      audience: "for shops and their staff",
+      features: [
+        [Users, "A login for", "every role"],
+        [Package, "Stock and", "orders"],
+        [LayoutGrid, "One clear", "dashboard"],
+      ],
+    },
     year: "2025",
     role: "Team of 3",
     title: "Sample Website",
     tag: "Website",
     category: "websites-apps",
-    desc: "A website or system you built. `featured: true` puts it beside the three apps on the home page.",
-    summary: "A website shown as a card.",
-    featured: true,
+    desc: "A website or system you built.",
+    summary: "A website or system you built with a team.",
     src: "/placeholder/project.webp",
     link: "https://example.com",
     linkType: "live",
@@ -235,11 +299,22 @@ export const portfolioItems: ProjectItem[] = [
   // Console Apps
   {
     id: "cli-sample",
+    icon: "/placeholder/icon-five.svg",
+    card: {
+      audience: "for developers",
+      features: [
+        [Terminal, "One simple", "command"],
+        [Search, "Finds what", "you missed"],
+        [Palette, "Easy to read", "output"],
+      ],
+    },
     year: "2025",
     title: "Sample CLI Tool",
     tag: "Command-line tool",
     category: "console-application",
     desc: "A command-line tool or script, linked to its repository.",
+    summary: "A small tool that runs in the terminal.",
+    role: "Solo",
     src: "/placeholder/project.webp",
     link: "https://github.com/octocat/Hello-World",
     linkType: "repo",
