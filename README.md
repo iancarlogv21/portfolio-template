@@ -1,5 +1,7 @@
 # Portfolio Template
 
+[![Tests](https://github.com/iancarlogv21/portfolio-template/actions/workflows/tests.yml/badge.svg)](https://github.com/iancarlogv21/portfolio-template/actions/workflows/tests.yml)
+
 A developer portfolio built with Next.js, TypeScript, Tailwind CSS and Framer Motion. It is monochrome, works in light and dark mode, and is tuned to scroll smoothly on phones.
 
 ![The home page on a computer in light and dark mode, and on a phone](docs/preview.webp)
@@ -78,7 +80,7 @@ npx playwright install chromium   # once: the browser for the next one
 npm run build && npm run test:e2e # the whole site, on a computer and a phone
 ```
 
-`npm test` also checks what you wrote in `data/`: a picture that isn't in `public/`, a misspelled logo name, two posts with the same address.
+`npm test` also checks what you wrote in `data/`: a picture that isn't in `public/`, a misspelled logo name, two posts with the same address. GitHub runs all of them on every push (`.github/workflows/tests.yml`).
 
 ## Deploy
 
