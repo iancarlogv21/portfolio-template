@@ -115,8 +115,6 @@ export interface ProjectItem {
   status: ProjectStatus;
   /** Names from data/tech-stack.ts, shown as logos. */
   stack: string[];
-  /** Shown as a large tile in the all-projects grid. */
-  featured?: boolean;
   /** Gives the project a card on the home page. Five look best; any number works. */
   card?: ProjectCard;
   /** Key features, shown as a checklist in the details panel. */

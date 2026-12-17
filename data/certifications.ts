@@ -23,22 +23,14 @@ export type Certification = {
   nick: string;
 };
 
-/** Always shown first, as the large featured card. */
-export const featuredCert: Certification & {
-  serial: string;
-  course: string;
-  /** Optional line under the title, e.g. "Cambridge, Massachusetts". */
-  awardedFrom?: string;
-} = {
+/** Your most important certificate: in the middle on the home page, first on phones. */
+export const featuredCert: Certification = {
   id: "featured-sample",
   nick: "Featured",
   title: "Your Most Important Certificate",
   issuer: "Issuing Organization",
   short: "Issuer",
   issued: "Jan 2026",
-  course: "COURSE101",
-  serial: "00000000",
-  awardedFrom: "City, Country",
   link: "https://example.com",
   logo: "generic",
 };
@@ -89,11 +81,10 @@ const sampleFour: Certification = {
   logo: "generic",
 };
 
-/** The three shown on the home page under the featured card. */
-export const highlightedCerts: Certification[] = [sampleOne, sampleTwo, sampleThree];
+/** The three on the home page, left to right. The middle one stands out, and comes first on phones. */
+export const highlightedCerts: Certification[] = [sampleOne, featuredCert, sampleTwo];
 
-/** Grouped list for the "all certifications" view. */
-/** `featured`: the category also lists the featured certificate (first, and counted). */
+/** Grouped list for the Certifications page. `featured`: the category also lists the featured certificate (first, and counted). */
 export const certCategories: { name: string; certs: Certification[]; featured?: boolean }[] = [
   { name: "Programming & IT", certs: [sampleOne, sampleTwo], featured: true },
   { name: "Data & AI", certs: [sampleThree, sampleFour] },

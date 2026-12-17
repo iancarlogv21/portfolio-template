@@ -19,8 +19,6 @@ export const site = {
   /** Region and country for search engines' structured data. */
   region: "Your Region",
   country: "PH",
-  /** Time zone for the clock in the hero (an IANA name, e.g. "Asia/Manila", "America/New_York"). */
-  timeZone: "Asia/Manila",
   /** School or degree line under the bio. */
   education: "BS Information Technology, Your University",
   /** The small badge above your name. */
@@ -41,8 +39,6 @@ export const site = {
   ],
   /** Your Credly profile, if you have one (the certifications page links to it). Leave "" to hide. */
   credly: "",
-  /** Words that rotate in "Currently working on ___". */
-  buildingWords: ["a side project", "web apps"],
   /** Profile photo in /public (PNG or JPG), shown in the hero, the chat and the link preview image. */
   photo: "/placeholder/profile.png",
 } as const;
