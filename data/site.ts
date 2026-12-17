@@ -8,7 +8,7 @@ export const site = {
   /** What people call you; used in "Ask ___'s AI" and the community chat. */
   firstName: "Your Name",
   /** Job title, shown in page titles and link previews. */
-  role: "Full-Stack Web Developer",
+  role: "Full-Stack Developer",
   /** The site's address, without a trailing slash. */
   url: "https://example.com",
   /** The same address without https://, shown on the link preview image. */
@@ -27,7 +27,7 @@ export const site = {
   status: "Open to Full-Stack Roles",
   /** One or two sentences about you, for search engines and link previews. */
   description:
-    "Your Name is a full-stack web developer who builds modern web apps with Next.js, TypeScript and Supabase.",
+    "Your Name is a full-stack developer who builds modern web apps with Next.js, TypeScript and Supabase.",
   /** Your GitHub username: the GitHub activity section and its badges are read from this profile. */
   githubUsername: "octocat",
   /** Links shown under the bio (and listed for search engines). */
@@ -43,5 +43,5 @@ export const site = {
   photo: "/placeholder/profile.png",
 } as const;
 
-/** Page title used across the site, e.g. "Your Name — Full-Stack Web Developer". */
+/** Page title used across the site, e.g. "Your Name — Full-Stack Developer". */
 export const siteTitle = `${site.name} — ${site.role}`;
