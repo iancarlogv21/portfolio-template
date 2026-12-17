@@ -70,6 +70,16 @@ Copy `.env.example` to `.env.local` and fill in what you want to use. On Vercel,
 
 Both stay hidden until they are set up.
 
+## Tests
+
+```bash
+npm test                          # your data files and the plain functions, in a few seconds
+npx playwright install chromium   # once: the browser for the next one
+npm run build && npm run test:e2e # the whole site, on a computer and a phone
+```
+
+`npm test` also checks what you wrote in `data/`: a picture that isn't in `public/`, a misspelled logo name, two posts with the same address.
+
 ## Deploy
 
 Push your copy to GitHub and import it at https://vercel.com/new. Then set `url` and `domain` in `data/site.ts` to your site's address.
