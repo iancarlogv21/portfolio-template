@@ -17,6 +17,7 @@ import Link from "next/link";
 import { playSound, playSoundToggle } from "@/utils/sound";
 import CommunityChat from "./CommunityChat";
 import { site } from "@/data/site";
+import { emailLink } from "@/utils/emailLink";
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -422,9 +423,7 @@ export default function Sidebar({
         <div className="space-y-1.5 text-[0.78em] md:text-[10px] font-mono text-zinc-500 leading-relaxed">
           <p className="text-balance">For work, collabs & everything else, reach me at</p>
           <a
-            href={`mailto:${site.email}`}
-            target="_blank"
-            rel="noopener noreferrer"
+            {...emailLink()}
             className="inline-flex items-center gap-2 text-zinc-900 dark:text-zinc-100 font-semibold hover:font-bold hover:text-black dark:hover:text-white transition-all duration-200 cursor-pointer"
           >
             <Mail className="h-[1.1em] w-[1.1em] md:h-3.5 md:w-3.5" />

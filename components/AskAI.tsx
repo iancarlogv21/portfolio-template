@@ -7,6 +7,7 @@ import { ArrowUp, MessageSquarePlus, RotateCcw, ShieldAlert, Sparkles, Square, X
 import { MAX_QUESTIONS, MAX_QUESTION_CHARS } from "@/lib/ai-limits";
 import { aiModerationMessage, moderate } from "@/lib/moderation";
 import { site } from "@/data/site";
+import { emailLink } from "@/utils/emailLink";
 type Message = { role: "user" | "assistant"; content: string };
 
 const SUGGESTIONS = [
@@ -45,7 +46,7 @@ function Linkify({ text }: { text: string }) {
           return (
             <a
               key={i}
-              href={`mailto:${part}`}
+              {...(part === site.email ? emailLink() : { href: `mailto:${part}` })}
               className="underline underline-offset-2 hover:opacity-70"
             >
               {part}

@@ -7,7 +7,7 @@ import { ArrowUpRight, Quote } from "lucide-react";
 import MobileHeader from "@/components/MobileHeader";
 import PageBackdrop from "./PageBackdrop";
 import { recommendations, type Recommendation } from "@/data/recommendations";
-import { site } from "@/data/site";
+import { emailLink } from "@/utils/emailLink";
 
 interface RecommendationsModalProps {
   isOpen?: boolean;
@@ -113,9 +113,7 @@ export default function RecommendationsModal({ isOpen, onOpenMobileMenu, onNavig
                 <Card key={rec.name} rec={rec} index={i} featured={i === 0} />
               ))}
               <motion.a
-                href={`mailto:${site.email}?subject=Recommendation`}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...emailLink("Recommendation")}
                 initial={{ opacity: 0, transform: "translateY(24px)" }}
                 whileInView={{ opacity: 1, transform: "translateY(0px)" }}
                 viewport={{ once: true, margin: "-40px" }}
