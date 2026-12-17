@@ -4,16 +4,14 @@
 import React from "react";
 import { MotionConfig, motion } from "framer-motion";
 import { ArrowUpRight, Quote } from "lucide-react";
-import MobileHeader from "@/components/MobileHeader";
-import PageBackdrop from "./PageBackdrop";
 import { recommendations, type Recommendation } from "@/data/recommendations";
 import { emailLink } from "@/utils/emailLink";
+import PageBackdrop from "./PageBackdrop";
+import { pageZoom } from "@/utils/pageZoom";
 
 interface RecommendationsModalProps {
   isOpen?: boolean;
   onClose?: () => void;
-  onOpenMobileMenu?: () => void;
-  onNavigate?: (sectionId: string) => void;
 }
 
 type Rec = Recommendation;
@@ -25,8 +23,9 @@ function Card({ rec, index, featured = false }: { rec: Rec; index: number; featu
   // Spotlight follows the pointer (CSS variables, no re-render).
   const onMove = (e: React.PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+    const zoom = pageZoom(e.currentTarget);
+    e.currentTarget.style.setProperty("--x", `${(e.clientX - r.left) / zoom}px`);
+    e.currentTarget.style.setProperty("--y", `${(e.clientY - r.top) / zoom}px`);
   };
 
   return (
@@ -54,10 +53,15 @@ function Card({ rec, index, featured = false }: { rec: Rec; index: number; featu
         />
         <blockquote
           className={`mt-4 font-serif leading-relaxed text-zinc-700 dark:text-zinc-300 ${
-            featured ? "text-xl md:text-[26px] md:leading-[1.5] text-zinc-800 dark:text-zinc-200" : "text-[15px]"
+            featured ? "text-xl md:text-[23px] md:leading-[1.5] text-zinc-800 dark:text-zinc-200" : "text-[15px]"
           }`}
         >
-          {rec.text}
+          {/* The closing mark stays on the line of the last word */}
+          {rec.text.slice(0, rec.text.lastIndexOf(" ") + 1)}
+          <span className="whitespace-nowrap">
+            {rec.text.slice(rec.text.lastIndexOf(" ") + 1)}
+            <Quote aria-hidden="true" strokeWidth={1.5} className="ml-2 inline-block h-[0.8em] w-[0.8em] align-baseline text-zinc-400 dark:text-zinc-600" />
+          </span>
         </blockquote>
 
         <span aria-hidden="true" className="min-h-6 flex-1" />
@@ -75,22 +79,16 @@ function Card({ rec, index, featured = false }: { rec: Rec; index: number; featu
   );
 }
 
-export default function RecommendationsModal({ isOpen, onOpenMobileMenu, onNavigate }: RecommendationsModalProps) {
+export default function RecommendationsModal({ isOpen }: RecommendationsModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 left-0 md:left-64 h-screen overflow-hidden z-[99999] bg-white dark:bg-zinc-950 flex flex-col animate-in fade-in duration-200">
+    <div className="section-page">
       <PageBackdrop />
-      {/* Persistent Global Mobile Header */}
-      {onOpenMobileMenu && onNavigate && (
-        <div className="md:hidden shrink-0">
-          <MobileHeader onOpenMobileMenu={onOpenMobileMenu} onNavigate={onNavigate} />
-        </div>
-      )}
 
       <MotionConfig reducedMotion="user">
-        <div data-page-scroll className="relative flex-1 overflow-y-auto p-6 md:p-12 pb-24">
-          <div className="mx-auto max-w-6xl">
+        <div data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain px-6 pb-24 pt-8 md:pt-12">
+          <div className="page-column">
             {/* Title */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}

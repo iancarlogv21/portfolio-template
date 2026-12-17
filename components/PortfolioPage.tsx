@@ -5,14 +5,11 @@
 "use client";
 
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
-import Sidebar from "@/components/Sidebar";
-import { site, siteTitle } from "@/data/site";
-import MenuToggleIcon from "@/components/MenuToggleIcon";
-import MobileHeader from "@/components/MobileHeader";
-import HeroAbout from "@/components/HeroAbout";
 import { CommunityProvider } from "@/components/CommunityChat";
-import ProjectsSection from "@/components/ProjectsSection";
-import GithubSection from "@/components/GithubSection";
+import HomeHeader from "@/components/home/HomeHeader";
+import HomePage from "@/components/home/HomePage";
+import { homeFont } from "@/components/home/font";
+import { site, siteTitle } from "@/data/site";
 
 /* Full-Screen Modals with Dynamic Imports */
 import ExperienceModal from "@/components/ExperienceModal";
@@ -28,18 +25,10 @@ const AskAI = dynamic(() => import("@/components/AskAI"), { ssr: false });
 
 
 import { playHover, playPress, playRelease, playSound, playToggle, preloadSounds, type ReleaseKind } from "@/utils/sound";
-import MomentsSection from "@/components/MomentsSection";
-import { FeaturedCert } from "@/components/CertCards";
-import { totalCerts } from "@/data/certifications";
-import { BlogTile, ExperienceTile, QuoteTile, ServicesTile, StackTile, Tile, TileAction } from "@/components/Bento";
-import Spotlight from "@/components/Spotlight";
-import { motion } from "framer-motion";
-import { reveal } from "@/lib/reveal";
 import { startScrollCalm } from "@/utils/scrollCalm";
+import { turnPage, useStable } from "@/utils/turnPage";
 
 /* Safe Component Casts to completely bypass external prop type restrictions */
-const SafeProjectsSection = ProjectsSection as any;
-const SafeGithubSection = GithubSection as any;
 const SafeAllProjectsModal = AllProjectsModal as any;
 const SafeCertificationsModal = CertificationsModal as any;
 const SafeBlogsModal = BlogsModal as any;
@@ -60,12 +49,14 @@ export type PanelSection = keyof typeof SECTION_PATHS;
 
 export default function PortfolioPage({ initialSection }: { initialSection?: PanelSection } = {}) {
   
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  
-  // The light/dark theme lives in the sidebar (Sidebar.tsx), the only place that shows it
+  // The light/dark theme lives in the top bar (utils/useThemeSwitch.ts), the only place that shows it
   const [isCertModalOpen, setIsCertModalOpen] = useState(initialSection === "certifications");
   const [isAllProjectsOpen, setIsAllProjectsOpen] = useState(initialSection === "projects");
   const [projectModalTab, setProjectModalTab] = useState<string>("all");
+  // "Details" on the home page opens the Projects page on that project
+  const [projectId, setProjectId] = useState<string | null>(null);
+  // ...and a blog post on the home page opens the Blog page on that post
+  const [postSlug, setPostSlug] = useState<string | null>(null);
   const [isTechModalOpen, setIsTechModalOpen] = useState(initialSection === "tech-stack");
   
   const [isBlogModalOpen, setIsBlogModalOpen] = useState(initialSection === "blogs");
@@ -108,19 +99,20 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
 
   // Keep the address bar in step with the open panel (/projects, /stack, ...; "/" when none is open),
   // so a panel can be shared or bookmarked. Replaces the entry, so Back still leaves the site as before.
-  const openPath = isAllProjectsOpen
-    ? SECTION_PATHS.projects
+  const openPage: PanelSection | null = isAllProjectsOpen
+    ? "projects"
     : isExpModalOpen
-      ? SECTION_PATHS.experience
+      ? "experience"
       : isTechModalOpen
-        ? SECTION_PATHS["tech-stack"]
+        ? "tech-stack"
         : isCertModalOpen
-          ? SECTION_PATHS.certifications
+          ? "certifications"
           : isRecModalOpen
-            ? SECTION_PATHS.recommendations
+            ? "recommendations"
             : isBlogModalOpen
-              ? SECTION_PATHS.blogs
-              : "/";
+              ? "blogs"
+              : null;
+  const openPath = openPage ? SECTION_PATHS[openPage] : "/";
   useEffect(() => {
     if (window.location.pathname !== openPath) window.history.replaceState(null, "", openPath + window.location.hash);
   }, [openPath]);
@@ -133,11 +125,16 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
   const lockPage = isAnyModalOpen && !isCertModalOpen;
   useEffect(() => {
     if (lockPage) {
+      // The top bar leaves the space of the scrollbar that goes away, so it doesn't jump sideways
+      const bar = window.innerWidth - document.documentElement.clientWidth;
+      document.documentElement.style.setProperty("--scrollbar", `${bar}px`);
       document.body.style.overflow = "hidden";
     } else {
+      document.documentElement.style.removeProperty("--scrollbar");
       document.body.style.overflow = "unset";
     }
     return () => {
+      document.documentElement.style.removeProperty("--scrollbar");
       document.body.style.overflow = "unset";
     };
   }, [lockPage]);
@@ -157,7 +154,7 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
       return Boolean(element?.closest?.(CLICKABLE));
     };
 
-    // As in Cuelume: the light/dark buttons play "toggle" on click instead of
+    // The light/dark buttons play "toggle" on click instead of
     // press/release; a close button's release is a "droplet", one that opens a panel a "bloom".
     const elementOf = (target: EventTarget | null) => {
       const node = target as Node | null;
@@ -187,7 +184,8 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
       pressed = null;
       playRelease(kind);
     };
-    // Looked up before the page reacts: what was tapped may have changed by the time the click gets here
+    // Looked up before the page reacts: a tapped project card moves to the front first, and by the
+    // time the click gets here it no longer counts as a button
     let tapped = false;
     const onClickStart = (e: MouseEvent) => {
       tapped = isClickable(e.target);
@@ -244,7 +242,7 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
   // Tab title follows the open panel, worded like each page's own title (Google can read titles set here)
   useEffect(() => {
     const SITE = site.name;
-    let sectionTitle = siteTitle;
+    let sectionTitle: string = siteTitle;
 
     if (isBlogModalOpen) sectionTitle = `Blog — ${SITE}`;
     else if (isAllProjectsOpen) sectionTitle = `Projects — ${SITE}`;
@@ -259,8 +257,11 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
   
 
   useEffect(() => {
-    const handlePopState = () => {
-      handleCloseAllModals();
+    const handlePopState = (event: PopStateEvent) => {
+      // Some phones already slide the page on their own Back gesture: no second effect on top
+      const slid = (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition;
+      if (slid) handleCloseAllModals();
+      else turnPage(handleCloseAllModals);
     };
 
     window.addEventListener("popstate", handlePopState);
@@ -287,7 +288,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
   }
 
   function handleNavigate(sectionId: string) {
-    setIsMobileMenuOpen(false);
     handleCloseAllModals();
 
     if (sectionId === "about") {
@@ -295,11 +295,13 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
       return;
     }
     if (sectionId === "blogs") {
+      setPostSlug(null);
       setIsBlogModalOpen(true);
       return;
     }
     if (sectionId === "projects") {
       setProjectModalTab("all");
+      setProjectId(null);
       setIsAllProjectsOpen(true);
       return;
     }
@@ -331,178 +333,73 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     }
   };
 
+  const openProject = (id: string) => {
+    setProjectModalTab("all");
+    setProjectId(id);
+    setIsAllProjectsOpen(true);
+  };
+  const openPost = (slug: string) => {
+    setPostSlug(slug);
+    setIsBlogModalOpen(true);
+  };
+
+  // Every change of page goes through the same soft cross-fade (utils/turnPage.ts)
+  const navigate = useStable((section: string) => {
+    if (section === "about" && !isAnyModalOpen) handleNavigate(section); // already home: just scroll up
+    else turnPage(() => handleNavigate(section));
+  });
+  const showProject = useStable((id: string) => turnPage(() => openProject(id)));
+  const showPost = useStable((slug: string) => turnPage(() => openPost(slug)));
+
   return (
     <CommunityProvider>
-    <div suppressHydrationWarning className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans flex flex-col md:flex-row relative w-full">
+    <div suppressHydrationWarning className="min-h-[calc(100vh/var(--zoom))] bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans flex flex-col relative w-full">
       
-      {/* Mobile Liquid Glass Header Bar */}
-      <MobileHeader 
-        onOpenMobileMenu={() => setIsMobileMenuOpen(true)} 
-        onNavigate={handleNavigate} 
-      />
-
-      {/* Sidebar: sticky column on desktop; on phones a full-screen menu that fades down,
-          with a top bar matching the mobile header whose menu icon turns into an X */}
-      <aside
-        className={`fixed inset-0 z-100001 flex h-[100dvh] w-full flex-col md:sticky md:inset-auto md:top-0 md:h-screen md:w-64 md:border-r md:border-zinc-200 md:pointer-events-auto md:dark:border-zinc-800 ${
-          isMobileMenuOpen ? "" : "pointer-events-none"
-        }`}
-      >
-        <div
-          className={`flex h-16 shrink-0 select-none items-center justify-between border-b border-zinc-200 bg-white px-4 md:hidden dark:border-zinc-800 dark:bg-zinc-950 ${
-            isMobileMenuOpen ? "visible" : "invisible transition-[visibility] delay-300"
-          }`}
-        >
-          <button type="button" onClick={() => handleNavigate("about")} className="cursor-pointer text-left">
-            <span className="block max-w-[240px] truncate font-mono text-base font-bold leading-tight text-zinc-900 dark:text-zinc-100">{site.name}</span>
-            <span className="block font-mono text-[11px] text-zinc-500 dark:text-zinc-400">{site.role}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(false)}
-            aria-label="Close Navigation Menu"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 active:scale-95 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
-          >
-            <MenuToggleIcon open={isMobileMenuOpen} />
-          </button>
-        </div>
-        <div
-          className={`min-h-0 flex-1 bg-white transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:visible md:translate-y-0 md:opacity-100 md:transition-none dark:bg-zinc-950 ${
-            isMobileMenuOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-3 opacity-0"
-          }`}
-        >
-        <Sidebar 
-          onNavigate={handleNavigate}
-          menuOpen={isMobileMenuOpen}
-          activeSection={
-            isBlogModalOpen ? "blogs" :
-            isAllProjectsOpen ? "projects" :
-            isExpModalOpen ? "experience" :
-            isTechModalOpen ? "tech-stack" :
-            isCertModalOpen ? "certifications" :
-            isRecModalOpen ? "recommendations" :
-            // Scrolling the home page doesn't move the arrow: it only marks the page you opened
-            "about"
-          }
-        />
-        </div>
-      </aside>
-
-      {/* Monochrome background details (grid, dots, grain).
-          bg-layer: its own GPU layer, painted once, so scrolling never repaints it (app/globals.css). */}
-      {/* While the Projects page covers everything, the home page behind it isn't rendered at all
-          (content-visibility: hidden keeps its scroll spot but skips its paint and animations) */}
-      <div aria-hidden="true" className={`bg-layer pointer-events-none fixed inset-0 z-0 md:left-64 ${isAnyModalOpen && !isCertModalOpen ? "[content-visibility:hidden]" : ""}`}>
-        <div className="bg-detail absolute inset-0" />
-        <Spotlight />
-        <div className="bg-grain absolute inset-0" />
-        <div className="bg-glow absolute -top-56 left-1/2 h-[34rem] w-[64rem] -translate-x-1/2" />
+      {/* One top bar for every page, so light/dark, sound and the chat stay put between them */}
+      <div className={`top-bar hm ${homeFont.variable} sticky top-0 z-[99998]`}>
+        <HomeHeader page={openPage} onNavigate={navigate} />
       </div>
 
       {/* Main Content Area. Under a full-screen page the browser skips it entirely (no style, layout,
           paint or animations), so it can't slow the page on top. It keeps its last size, so the
           home page's scroll position is still there when the page on top closes. */}
-      <div className={`home-content relative z-10 flex-1 flex justify-center overflow-x-clip w-full ${isCertModalOpen ? "hidden" : isAnyModalOpen ? "home-covered" : ""}`}>
-        {homeBuilt && (
-        <main className="w-full max-w-[1320px] space-y-10 px-4 py-8 md:space-y-12 md:px-8 md:py-12 xl:px-12">
-          {/* Hero */}
-          <div id="about" className="mx-auto max-w-5xl">
-            <HeroAbout />
-          </div>
-
-          {/* Selected work */}
-          <div id="projects">
-            <SafeProjectsSection
-              onOpenAllProjects={() => { handleCloseAllModals(); setProjectModalTab("all"); setIsAllProjectsOpen(true); }}
-              onOpenModal={() => { handleCloseAllModals(); setProjectModalTab("all"); setIsAllProjectsOpen(true); }}
-            />
-          </div>
-
-          {/* Everything else as one compact bento grid */}
-          <div className="grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-6 lg:grid-cols-12">
-            <ServicesTile
-              className="md:col-span-6 lg:col-span-5"
-              onOpenProjects={(category: string) => {
-                handleCloseAllModals();
-                setProjectModalTab(category);
-                setIsAllProjectsOpen(true);
-              }}
-            />
-
-            <Tile
-              id="certifications"
-              label="certifications"
-              className="md:col-span-6 lg:col-span-7"
-              action={<TileAction onClick={() => { handleCloseAllModals(); setIsCertModalOpen(true); }}>all {totalCerts} →</TileAction>}
-            >
-              {/* The card keeps its rectangle shape and sits in the middle of the tile */}
-              <div className="flex h-full flex-col justify-center">
-                <FeaturedCert home />
-              </div>
-            </Tile>
-
-
-            <ExperienceTile className="md:col-span-3 lg:col-span-4" onOpen={() => { handleCloseAllModals(); setIsExpModalOpen(true); }} />
-            <StackTile className="md:col-span-3 lg:col-span-4" onOpen={() => { handleCloseAllModals(); setIsTechModalOpen(true); }} />
-            <QuoteTile className="md:col-span-6 lg:col-span-4" onOpen={() => { handleCloseAllModals(); setIsRecModalOpen(true); }} />
-
-
-            <BlogTile className="md:col-span-6 lg:col-span-5" onOpen={() => { handleCloseAllModals(); setIsBlogModalOpen(true); }} />
-            <motion.div {...reveal(0.08)} className="flex min-w-0 md:col-span-6 lg:col-span-7"><SafeGithubSection /></motion.div>
-
-            <Tile id="gallery" label="moments" className="md:col-span-6 lg:col-span-12">
-              <MomentsSection compact />
-            </Tile>
-          </div>
-        </main>
-        )}
+      <div className={`home-content hm ${homeFont.variable} relative z-10 min-h-[calc(100vh/var(--zoom))] w-full min-w-0 flex-1 overflow-x-clip ${isCertModalOpen ? "hidden" : isAnyModalOpen ? "home-covered" : ""}`}>
+        {homeBuilt && <HomePage onNavigate={navigate} onOpenProject={showProject} onOpenPost={showPost} />}
       </div>
 
-     
-      
-
       <SafeAllProjectsModal 
-        key={isAllProjectsOpen ? projectModalTab : "closed"}
+        key={isAllProjectsOpen ? `${projectModalTab}:${projectId ?? ""}` : "closed"}
         isOpen={isAllProjectsOpen} 
         onClose={handleCloseAllModals} 
         initialCategory={projectModalTab} 
-        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-        onNavigate={handleNavigate}
+        initialProjectId={projectId}
       />
 
       <SafeTechStackModal 
         isOpen={isTechModalOpen} 
         onClose={handleCloseAllModals} 
-        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-        onNavigate={handleNavigate}
       />
 
       <SafeCertificationsModal 
         isOpen={isCertModalOpen} 
         onClose={handleCloseAllModals} 
-        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-        onNavigate={handleNavigate}
       />
 
       <SafeBlogsModal 
+        key={isBlogModalOpen ? `post:${postSlug ?? ""}` : "blog-closed"}
+        initialSlug={postSlug}
         isOpen={isBlogModalOpen} 
         onClose={handleCloseAllModals} 
-        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-        onNavigate={handleNavigate}
       />
 
       <SafeExperienceModal 
         isOpen={isExpModalOpen} 
         onClose={handleCloseAllModals} 
-        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-        onNavigate={handleNavigate}
       />
 
       <SafeRecommendationsModal 
         isOpen={isRecModalOpen} 
         onClose={handleCloseAllModals} 
-        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-        onNavigate={handleNavigate}
       />
 
       {/* Floating "Ask AI" assistant: shown once it is set up (NEXT_PUBLIC_ASK_AI=on and GEMINI_API_KEY, see README) */}

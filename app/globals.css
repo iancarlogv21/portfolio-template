@@ -107,14 +107,6 @@ html.theme-switching *::after {
   content-visibility: hidden !important;
 }
 
-/* Phones switch themes from the full-screen menu: the home page under it can't be seen, so it isn't
-   drawn during the sweep (same as under a full page, see .home-covered) */
-@media (max-width: 767px) {
-  html.theme-switching .home-content {
-    content-visibility: hidden;
-  }
-}
-
 /* Force GPU Layer Acceleration for Sidebar */
 aside {
   will-change: transform;
@@ -696,3 +688,17 @@ html[data-demo-open] body *::after {
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
 }
+
+/* Computers show the site smaller, like a browser zoomed out to 80%: more fits on the first screen.
+   Very wide screens shrink it less. Phones and tablets keep their size. */
+:root { --zoom: 1; }
+@media (min-width: 1200px) and (pointer: fine) {
+  :root { --zoom: 0.8; }
+}
+@media (min-width: 2500px) and (pointer: fine) {
+  :root { --zoom: 0.9; }
+}
+@media (min-width: 3200px) and (pointer: fine) {
+  :root { --zoom: 1; }
+}
+body { zoom: var(--zoom); }

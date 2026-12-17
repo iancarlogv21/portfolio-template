@@ -9,7 +9,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-moti
 import { restOffscreen } from "@/utils/scrollCalm";
 
 /** Issuer logo in its original colors (sits on a white tile in both themes). */
-function Logo({ type }: { type: CertLogo }) {
+export function Logo({ type }: { type: CertLogo }) {
   if (type === "generic") {
     // A plain seal for any issuer without its own logo here
     return (

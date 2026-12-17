@@ -184,13 +184,13 @@ export default function AskAI() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.9 }}
             transition={{ duration: 0.2 }}
-            className="group fixed bottom-5 right-5 z-99999 flex cursor-pointer items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 py-2.5 pl-3 pr-4 font-mono text-xs text-white shadow-xl shadow-black/20 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-900 md:bottom-8 md:right-8"
+            className="ask-button group fixed bottom-5 right-5 z-99999 flex cursor-pointer items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 py-2.5 pl-3 pr-4 font-mono text-xs text-white shadow-xl shadow-black/20 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-900 md:bottom-8 md:right-8"
           >
             <span className="relative flex h-5 w-5 items-center justify-center">
               <span className="absolute inset-0 rounded-full bg-white/30 [animation-duration:2.5s] [animation-iteration-count:3] motion-safe:animate-ping motion-reduce:hidden dark:bg-zinc-900/20" />
               <Sparkles aria-hidden="true" className="h-4 w-4 transition-transform group-hover:rotate-12" />
             </span>
-            Ask {site.firstName}&apos;s AI
+            <span className="max-md:hidden">Ask {site.firstName}&apos;s AI</span>
           </motion.button>
         )}
       </AnimatePresence>

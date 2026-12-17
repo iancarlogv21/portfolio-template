@@ -6,7 +6,6 @@ import { MotionConfig, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Code2, Globe, Smartphone } from "lucide-react";
 import { portfolioItems, projectCategories, type ProjectItem } from "@/data/projects";
 import { getTech } from "@/data/tech-stack";
-import MobileHeader from "@/components/MobileHeader";
 import { AiBadge, BrowserPreview, StackLogos } from "@/components/ProjectCards";
 import DeviceShowcase from "@/components/DeviceShowcase";
 import DemoPlayer from "@/components/DemoPlayer";
@@ -20,8 +19,8 @@ interface AllProjectsModalProps {
   isOpen?: boolean;
   onClose?: () => void;
   initialCategory?: string;
-  onOpenMobileMenu?: () => void;
-  onNavigate?: (sectionId: string) => void;
+  /** Opens straight on this project's details page (from "Details" on the home page). */
+  initialProjectId?: string | null;
 }
 
 // Projects with `showcase: true` are shown as big cards at the top; everything else is listed under "More projects"
@@ -35,11 +34,10 @@ const isApp = (p: ProjectItem) => !!p.showcase;
 export default function AllProjectsModal({
   isOpen,
   initialCategory = "all",
-  onOpenMobileMenu,
-  onNavigate,
+  initialProjectId = null
 }: AllProjectsModalProps) {
   const [activeTab, setActiveTab] = useState<string>(initialCategory);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialProjectId);
   const scrollRef = useRef<HTMLDivElement>(null);
   const listScroll = useRef(0);
 
@@ -81,17 +79,11 @@ export default function AllProjectsModal({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fixed inset-y-0 right-0 left-0 md:left-64 h-screen overflow-hidden z-[99999] bg-white dark:bg-zinc-950 flex flex-col animate-in fade-in duration-200">
+      <div className="section-page">
         <PageBackdrop />
-        {/* Persistent Global Mobile Header */}
-        {onOpenMobileMenu && onNavigate && (
-          <div className="md:hidden shrink-0">
-            <MobileHeader onOpenMobileMenu={onOpenMobileMenu} onNavigate={onNavigate} />
-          </div>
-        )}
 
         {/* A fresh scroller per view, so the smooth scroller doesn't carry the old position over */}
-        <div key={openId ?? "list"} ref={scrollRef} data-page-scroll className="relative flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-6 md:p-12 pb-24">
+        <div key={openId ?? "list"} ref={scrollRef} data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain px-6 pb-24 pt-8 md:pt-12 overflow-x-hidden">
           {project ? (
             <ProjectDetail
               key={project.id}
@@ -102,12 +94,10 @@ export default function AllProjectsModal({
               onOpen={open}
             />
           ) : (
-            <div className="mx-auto max-w-3xl space-y-9">
+            <div className="page-column space-y-9">
               {/* Page Title */}
               <header className="space-y-3">
-                <h2 className="flex items-baseline gap-2 font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                  Projects <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">[{portfolioItems.length}]</span>
-                </h2>
+                <h2 className="font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100">projects</h2>
                 <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
                   Things I&apos;ve built and shipped, from idea to live.
                 </p>
@@ -322,7 +312,7 @@ function ProjectDetail({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="mx-auto max-w-4xl space-y-7"
+      className="page-column space-y-7"
     >
       <button
         type="button"

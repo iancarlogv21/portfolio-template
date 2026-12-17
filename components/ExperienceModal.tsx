@@ -19,7 +19,6 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import MobileHeader from "@/components/MobileHeader";
 import {
   experienceTypes,
   timeline,
@@ -32,8 +31,6 @@ import PageBackdrop from "./PageBackdrop";
 interface ExperienceModalProps {
   isOpen?: boolean;
   onClose?: () => void;
-  onOpenMobileMenu?: () => void;
-  onNavigate?: (sectionId: string) => void;
 }
 
 export const typeIcons: Record<ExperienceType, LucideIcon> = {
@@ -227,14 +224,14 @@ function ExperienceContent() {
   ];
 
   return (
-    <div ref={scrollRef} data-page-scroll className="relative flex-1 overflow-y-auto p-6 pb-24 md:p-16">
-      <div className="mx-auto max-w-3xl space-y-8">
+    <div ref={scrollRef} data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain px-6 pb-24 pt-8 md:pt-12">
+      <div className="page-column space-y-8">
         {/* Header */}
         <div className="space-y-4">
           <div className="space-y-1">
             <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Archive</span>
-            <h1 className="font-mono text-xl font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-              03 — experience &amp; timeline
+            <h1 className="font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100">
+              experience
             </h1>
             <p className="font-mono text-xs text-zinc-500">Complete professional and academic history.</p>
           </div>
@@ -259,7 +256,7 @@ function ExperienceContent() {
         </div>
 
         {/* Filters + expand toggle (sticky while scrolling) */}
-        <div className="sticky -top-6 z-20 -mx-6 flex items-center justify-between gap-3 border-b border-zinc-200/70 bg-white px-6 py-3 md:-top-16 md:mx-0 md:rounded-2xl md:border md:px-3 dark:border-zinc-800/70 dark:bg-zinc-950">
+        <div className="sticky -top-8 z-20 -mx-6 flex items-center justify-between gap-3 border-b border-zinc-200/70 bg-(--bg) px-6 py-3 md:-top-12 md:mx-0 md:rounded-2xl md:border md:px-3 dark:border-zinc-800/70">
           <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {chips.map((chip) => {
               const active = filter === chip.id;
@@ -352,25 +349,14 @@ function ExperienceContent() {
 }
 
 export default function ExperienceModal({
-  isOpen,
-  onOpenMobileMenu,
-  onNavigate
+  isOpen
 }: ExperienceModalProps) {
   if (!isOpen) return null;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fixed inset-y-0 right-0 left-0 md:left-64 h-screen overflow-hidden z-[99999] bg-white dark:bg-zinc-950 flex flex-col animate-in fade-in duration-200">
+      <div className="section-page">
         <PageBackdrop />
-        {/* Persistent Global Mobile Header */}
-        {onOpenMobileMenu && onNavigate && (
-          <div className="md:hidden shrink-0">
-            <MobileHeader
-              onOpenMobileMenu={onOpenMobileMenu}
-              onNavigate={onNavigate}
-            />
-          </div>
-        )}
 
         <ExperienceContent />
       </div>

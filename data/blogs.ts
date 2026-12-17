@@ -81,7 +81,7 @@ Save both as .webp to keep the page fast, put them in the public folder, and wri
     title: "Turning On the Extras",
     date: "Dec 2025",
     readTime: "2 min",
-    image: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=600&auto=format&fit=crop",
+    image: "/placeholder/design.webp",
     snippet: "The AI assistant and the community chat stay hidden until you add their keys.",
     topics: ["Setup", "AI"],
     points: ["Copy .env.example to .env.local.", "Each extra works on its own."],

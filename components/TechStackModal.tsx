@@ -3,7 +3,6 @@
 
 import React, { useMemo, useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
-import MobileHeader from "@/components/MobileHeader";
 import TechIcon from "@/components/TechIcon";
 import { techCategories } from "@/data/tech-stack";
 import { playSound } from "@/utils/sound";
@@ -12,16 +11,12 @@ import PageBackdrop from "./PageBackdrop";
 interface TechModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onOpenMobileMenu?: () => void;
-  onNavigate?: (sectionId: string) => void;
 }
 
 const totalTools = techCategories.reduce((n, c) => n + c.items.length, 0);
 
 export default function TechStackModal({
-  isOpen,
-  onOpenMobileMenu,
-  onNavigate
+  isOpen
 }: TechModalProps) {
   const [active, setActive] = useState<string>("All");
 
@@ -36,22 +31,14 @@ export default function TechStackModal({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="fixed inset-y-0 right-0 left-0 md:left-64 h-screen overflow-hidden z-[99999] bg-white dark:bg-zinc-950 flex flex-col animate-in fade-in duration-200">
+    <div className="section-page">
       <PageBackdrop />
 
       {/* Mobile Global Header inside Modal */}
-      {onOpenMobileMenu && onNavigate && (
-        <div className="md:hidden">
-          <MobileHeader
-            onOpenMobileMenu={onOpenMobileMenu}
-            onNavigate={onNavigate}
-          />
-        </div>
-      )}
 
       {/* Own scroll area: overscroll stays inside, so the page behind never moves */}
-      <div data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain p-6 md:p-12 pb-24 pt-4 md:pt-6">
-        <div className="max-w-5xl mx-auto space-y-8">
+      <div data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain px-6 pb-24 pt-8 md:pt-12">
+        <div className="page-column space-y-8">
 
           {/* Header */}
           <div className="flex flex-col gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-end sm:justify-between dark:border-zinc-800">
@@ -59,7 +46,7 @@ export default function TechStackModal({
               <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider dark:text-zinc-400">
                 Archive · {totalTools} tools
               </span>
-              <h2 className="text-lg font-mono font-bold text-zinc-900 dark:text-zinc-100">All Technical & Design Stack</h2>
+              <h2 className="font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100">stack</h2>
             </div>
 
           </div>
