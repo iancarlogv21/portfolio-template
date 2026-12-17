@@ -28,7 +28,10 @@ import {
   cleanNickname,
   getSupabase,
   isOwnerSeed,
+  claimsOwner,
+  isOwnerBrowser,
   loadProfile,
+  loadGuestProfile,
   OWNER_NAME,
   OWNER_PHOTO,
   randomNickname,
@@ -92,51 +95,124 @@ function dayLabel(iso: string) {
 
 /* ---------- live presence ("N viewing now") ---------- */
 
+type PresenceMeta = { nickname: string; seed: string; place?: Place | null; exp?: number; pass?: string };
+
+const PASS_RENEW_MS = 2 * 60 * 1000;
+
+/** What we tell the others about ourselves. The owner needs a pass from the server; without one they're a guest. */
+async function presenceMeta(profile: Profile, key: string): Promise<PresenceMeta> {
+  if (!isOwnerSeed(profile.seed)) return profile;
+  try {
+    const res = await fetch("/api/community/owner/presence", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key }),
+    });
+    if (res.ok) return { ...profile, ...((await res.json()) as { exp: number; pass: string }) };
+  } catch {}
+  return loadGuestProfile();
+}
+
 function usePresence(profile: Profile | null, place: Place | null) {
   const [viewers, setViewers] = useState<Viewer[]>([]);
-  const channelRef = useRef<ReturnType<NonNullable<ReturnType<typeof getSupabase>>["channel"]> | null>(null);
+  const announceRef = useRef<() => void>(() => {});
   const keyRef = useRef<string>("");
-  const placeRef = useRef(place);
+  const meRef = useRef({ profile, place });
   const ready = profile !== null;
 
   useEffect(() => {
     const supabase = getSupabase();
     if (!supabase || !ready) return;
     if (!keyRef.current) keyRef.current = randomSeed() + randomSeed();
+    const myKey = keyRef.current;
 
     const channel = supabase.channel("portfolio-lobby", {
-      config: { presence: { key: keyRef.current } },
+      config: { presence: { key: myKey } },
     });
-    channelRef.current = channel;
 
-    channel
-      .on("presence", { event: "sync" }, () => {
-        const state = channel.presenceState<{ nickname: string; seed: string; place?: Place | null }>();
-        // One entry per person (the same visitor in several tabs counts once),
-        // sorted so every visitor's screen hands out the same avatars
-        const people = new Map<string, { key: string; nickname: string; seed: string; place: Place | null }>();
-        for (const [key, metas] of Object.entries(state)) {
-          const seed = metas[0]?.seed ?? key;
-          if (!people.has(seed)) people.set(seed, { key, nickname: metas[0]?.nickname ?? "Visitor", seed, place: metas[0]?.place ?? null });
+    let alive = true;
+    let joined = false;
+    let turn = 0;
+    const announce = async () => {
+      const me = meRef.current.profile;
+      if (!joined || !me) return;
+      const mine = ++turn;
+      const meta = await presenceMeta(me, myKey);
+      // Signed out (or changed) while asking for the pass: the newer call wins
+      if (alive && mine === turn) await channel.track({ ...meta, place: meRef.current.place }).catch(() => {});
+    };
+    announceRef.current = announce;
+
+    // Owner connections the server has confirmed, and until when (this browser's clock)
+    const confirmed = new Map<string, number>();
+    const asked = new Set<string>();
+    const confirm = async (key: string, { exp, pass }: PresenceMeta) => {
+      if (!exp || !pass || asked.has(pass)) return;
+      asked.add(pass);
+      try {
+        const res = await fetch(`/api/community/owner/presence?${new URLSearchParams({ key, exp: String(exp), pass })}`);
+        const { left } = (await res.json()) as { left: number };
+        if (!alive || !(left > 0)) return;
+        confirmed.set(key, Date.now() + left);
+        show();
+      } catch {
+        asked.delete(pass);
+      }
+    };
+
+    const show = () => {
+      const state = channel.presenceState<PresenceMeta>();
+      // One entry per person (the same visitor in several tabs counts once),
+      // sorted so every visitor's screen hands out the same avatars
+      const people = new Map<string, { key: string; nickname: string; seed: string; place: Place | null }>();
+      for (const [key, metas] of Object.entries(state)) {
+        const meta = metas[0];
+        const seed = meta?.seed ?? key;
+        if (claimsOwner(seed, meta?.nickname)) {
+          if (!isOwnerSeed(seed)) continue; // the owner's name on another avatar
+          void confirm(key, meta);
+          if ((confirmed.get(key) ?? 0) <= Date.now()) continue; // not proven (yet)
         }
-        const list = [...people.values()].sort((a, b) => a.seed.localeCompare(b.seed));
-        const looks = uniqueAvatarIndexes(list.map((p) => p.seed));
-        setViewers(list.map((p) => ({ ...p, look: looks.get(p.seed) ?? avatarIndex(p.seed) })));
-      })
-      .subscribe(async (status) => {
-        if (status === "SUBSCRIBED") await channel.track({ ...loadProfile(), place: placeRef.current });
-      });
+        if (!people.has(seed)) {
+          people.set(seed, { key, nickname: isOwnerSeed(seed) ? OWNER_NAME : meta?.nickname ?? "Visitor", seed, place: meta?.place ?? null });
+        }
+      }
+      // The owner comes first, so their photo is never hidden behind the "+N"
+      const list = [...people.values()].sort(
+        (a, b) => Number(isOwnerSeed(b.seed)) - Number(isOwnerSeed(a.seed)) || a.seed.localeCompare(b.seed)
+      );
+      const looks = uniqueAvatarIndexes(list.map((p) => p.seed));
+      setViewers(list.map((p) => ({ ...p, look: looks.get(p.seed) ?? avatarIndex(p.seed) })));
+    };
+
+    channel.on("presence", { event: "sync" }, show).subscribe((status) => {
+      joined = status === "SUBSCRIBED";
+      if (joined) void announce();
+    });
+
+    const renew = setInterval(() => {
+      if (meRef.current.profile && isOwnerSeed(meRef.current.profile.seed)) void announce();
+    }, PASS_RENEW_MS);
+    // Drops an owner entry whose pass ran out
+    const sweep = setInterval(() => {
+      const before = confirmed.size;
+      for (const [key, until] of confirmed) if (until <= Date.now()) confirmed.delete(key);
+      if (confirmed.size !== before) show();
+    }, 15_000);
 
     return () => {
-      channelRef.current = null;
+      alive = false;
+      clearInterval(renew);
+      clearInterval(sweep);
+      announceRef.current = () => {};
       supabase.removeChannel(channel);
     };
   }, [ready]);
 
   // Update our presence when nickname/avatar or place changes
   useEffect(() => {
-    placeRef.current = place;
-    if (profile && channelRef.current) channelRef.current.track({ ...profile, place }).catch(() => {});
+    meRef.current = { profile, place };
+    announceRef.current();
   }, [profile, place]);
 
   return viewers;
@@ -174,6 +250,21 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     if (!enabled) return;
     const id = requestAnimationFrame(() => setProfile(loadProfile()));
     return () => cancelAnimationFrame(id);
+  }, [enabled]);
+
+  // Signed in or out in another tab: follow along by itself, without a refresh
+  useEffect(() => {
+    if (!enabled) return;
+    const recheck = () =>
+      setProfile((p) => (p && isOwnerSeed(p.seed) !== isOwnerBrowser() ? loadProfile() : p));
+    const timer = setInterval(recheck, 2000);
+    window.addEventListener("focus", recheck);
+    document.addEventListener("visibilitychange", recheck);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", recheck);
+      document.removeEventListener("visibilitychange", recheck);
+    };
   }, [enabled]);
 
   // Our own city-level place, shared with the others for the map
@@ -451,7 +542,7 @@ function ChatPanel({
       })
       .on("broadcast", { event: "typing" }, ({ payload }) => {
         const p = payload as { seed: string; nickname: string };
-        if (!p?.seed || p.seed === profileRef.current.seed) return;
+        if (!p?.seed || claimsOwner(p.seed, p.nickname) || p.seed === profileRef.current.seed) return;
         setTypists((prev) => ({ ...prev, [p.seed]: { nickname: p.nickname, seed: p.seed, until: Date.now() + 3500 } }));
       })
       .subscribe();

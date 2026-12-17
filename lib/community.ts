@@ -23,9 +23,12 @@ export const OWNER_SEED = "owner";
 export const OWNER_NAME = site.firstName;
 export const OWNER_PHOTO = site.photo;
 export const isOwnerSeed = (seed: string) => seed === OWNER_SEED;
+/** Someone using the owner's avatar or name where the server can't check it. */
+export const claimsOwner = (seed: string, nickname?: string) =>
+  isOwnerSeed(seed) || nickname?.trim().toLowerCase() === OWNER_NAME.toLowerCase();
 export function isOwnerBrowser() {
   try {
-    return document.cookie.split(";").some((c) => c.trim() === "chat_owner_hint=1");
+    return document.cookie.split(";").some((c) => c.trim() === "chat_owner_on=1");
   } catch {
     return false;
   }
@@ -225,7 +228,10 @@ export function randomNickname() {
 const PROFILE_KEY = "community_profile";
 
 export function loadProfile(): Profile {
-  if (isOwnerBrowser()) return { nickname: OWNER_NAME, seed: OWNER_SEED };
+  return isOwnerBrowser() ? { nickname: OWNER_NAME, seed: OWNER_SEED } : loadGuestProfile();
+}
+
+export function loadGuestProfile(): Profile {
   try {
     const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? "null");
     if (saved?.nickname && saved?.seed) {

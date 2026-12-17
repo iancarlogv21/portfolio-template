@@ -3,15 +3,18 @@
 // The owner signs in once at /owner (the key is sent in the request body, never in the address);
 // that sets an httpOnly cookie holding a hash of the key. Only requests carrying that cookie may post as the owner.
 
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { OWNER_NAME, OWNER_SEED } from "./community";
 
 export const OWNER_COOKIE = "chat_owner";
-export const OWNER_HINT_COOKIE = "chat_owner_hint"; // readable by the page, only switches the UI
+export const OWNER_HINT_COOKIE = "chat_owner_on"; // readable by the page, only switches the UI (same name in lib/community.ts)
+
+// Raise this to sign the owner out of every browser at once (the key stays the same)
+const SESSION_VERSION = 2;
 
 export function ownerToken() {
   const key = process.env.CHAT_OWNER_KEY;
-  return key && key.length >= 16 ? createHash("sha256").update(`chat-owner:${key}`).digest("hex") : null;
+  return key && key.length >= 16 ? createHash("sha256").update(`chat-owner:v${SESSION_VERSION}:${key}`).digest("hex") : null;
 }
 
 function same(a: string, b: string) {
@@ -43,7 +46,18 @@ export function isOwnerRequest(request: Request) {
   return !!value && same(value, token);
 }
 
-/** Visitors may not pose as the owner: his avatar seed and name are reserved. */
+/** Short-lived proof that one "viewing now" connection belongs to the owner. */
+export function presencePass(key: string, exp: number) {
+  const token = ownerToken();
+  return token ? createHmac("sha256", token).update(`presence:${key}:${exp}`).digest("hex") : null;
+}
+
+export function presencePassValid(key: string, exp: number, pass: string) {
+  const expected = presencePass(key, exp);
+  return !!expected && same(pass, expected);
+}
+
+/** Visitors may not pose as the owner: the owner's avatar seed and name are reserved. */
 export function isReservedIdentity(nickname: string, seed: string) {
   return seed === OWNER_SEED || nickname.trim().toLowerCase() === OWNER_NAME.toLowerCase();
 }
