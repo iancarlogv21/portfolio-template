@@ -58,6 +58,39 @@ body {
   z-index: 9999;
 }
 
+/* Changing page (utils/turnPage.ts): the old page fades out under the new one, and the top bar stays put */
+::view-transition {
+  pointer-events: none;
+}
+html.page-turn .top-bar {
+  view-transition-name: top-bar;
+}
+html.page-turn .ask-button {
+  view-transition-name: ask-ai;
+}
+html.page-turn::view-transition-old(root) {
+  animation: page-out 0.16s ease-in both;
+}
+html.page-turn::view-transition-new(root) {
+  animation: page-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html.page-turn::view-transition-group(top-bar),
+html.page-turn::view-transition-old(top-bar),
+html.page-turn::view-transition-new(top-bar) {
+  animation-duration: 0.2s;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
 /* While the circle sweeps, skip every element's own color transition and hold its animations
    still, so both themes line up along the circle's edge. (Finishing the transitions from
    JavaScript was slower; pausing CSS animations from JavaScript would stop them obeying the

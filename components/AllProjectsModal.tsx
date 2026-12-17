@@ -13,6 +13,7 @@ import DemoPlayer from "@/components/DemoPlayer";
 import TechIcon from "@/components/TechIcon";
 import AnimatedAppIcon from "@/components/AppMascots";
 import { restWhileScrolling } from "@/utils/scrollCalm";
+import { turnPage } from "@/utils/turnPage";
 import PageBackdrop from "@/components/PageBackdrop";
 
 interface AllProjectsModalProps {
@@ -55,9 +56,9 @@ export default function AllProjectsModal({
 
   const open = (id: string) => {
     if (!openId) listScroll.current = scrollRef.current?.scrollTop ?? 0;
-    setOpenId(id);
+    turnPage(() => setOpenId(id));
   };
-  const back = () => setOpenId(null);
+  const back = () => turnPage(() => setOpenId(null));
 
   // Details start at the top; going back returns to where you were on the list
   useLayoutEffect(() => {
@@ -70,7 +71,7 @@ export default function AllProjectsModal({
   useEffect(() => {
     if (!openId) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenId(null);
+      if (e.key === "Escape") turnPage(() => setOpenId(null));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
