@@ -113,10 +113,13 @@ export default function RootLayout({
         {children}
         {/* Photos are view-only: no right-click / long-press save or open, no dragging out */}
         <ImageGuard />
-        {/* Real-visitor performance metrics (Vercel Speed Insights) */}
-        <SpeedInsights />
-        {/* Visitor analytics (Vercel Web Analytics): visits, countries, referrers */}
-        <Analytics />
+        {/* Page speed, and visits by country and referrer. Both scripts exist only on Vercel. */}
+        {process.env.VERCEL && (
+          <>
+            <SpeedInsights />
+            <Analytics />
+          </>
+        )}
       </body>
     </html>
   );
