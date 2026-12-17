@@ -8,13 +8,11 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
 } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useSoloPlay } from "@/utils/useSoloPlay";
 import { phoneScroll, previewPan } from "@/utils/panKeyframes";
-import { ArrowUpRight, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import TechIcon from "./TechIcon";
 import { getTech } from "@/data/tech-stack";
 import { captureSrcSet, projectStatusLabel, smallSrcSet, type ProjectItem, type ProjectStatus } from "@/data/projects";
@@ -457,94 +455,3 @@ function GalleryPreview({ project, className = "aspect-[16/10]", grow = false, b
 }
 
 /* ---------- card ---------- */
-
-/** Subtle 3D tilt toward the pointer (desktop only). */
-function useTilt(max = 4) {
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const rotateX = useSpring(rx, { stiffness: 200, damping: 20 });
-  const rotateY = useSpring(ry, { stiffness: 200, damping: 20 });
-  const canHover = useMediaQuery("(hover: hover) and (pointer: fine)");
-  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const enabled = canHover && !reduce;
-
-  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (!enabled) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    ry.set(px * max * 2);
-    rx.set(-py * max * 2);
-  };
-  const onPointerLeave = () => {
-    rx.set(0);
-    ry.set(0);
-  };
-
-  return { style: { rotateX, rotateY, transformPerspective: 1200 }, onPointerMove, onPointerLeave };
-}
-
-export function ProjectCard({
-  project,
-  onOpen,
-  featured = false,
-}: {
-  project: ProjectItem;
-  onOpen: () => void;
-  featured?: boolean;
-}) {
-  const tilt = useTilt(featured ? 2.5 : 4);
-
-  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onOpen();
-    }
-  };
-
-  return (
-    <motion.article
-      role="button"
-      tabIndex={0}
-      aria-label={`Open details for ${project.title}`}
-      onClick={onOpen}
-      onKeyDown={onKeyDown}
-      onPointerMove={tilt.onPointerMove}
-      onPointerLeave={tilt.onPointerLeave}
-      style={tilt.style}
-      className="preview-host group relative flex h-full cursor-pointer flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm outline-none transition-[border-color] duration-300 hover:border-zinc-300 focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
-    >
-      {/* Hover shadow drawn once and faded in (animating box-shadow repaints the card every frame) */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 shadow-lg shadow-zinc-900/5 transition-opacity duration-300 group-hover:opacity-100 dark:shadow-black/30" />
-      <div className={`relative ${featured ? "flex flex-1 flex-col" : ""}`}>
-        <BrowserPreview
-          project={project}
-          // Holds still until hovered (phones still glide through it)
-          autoPlay={false}
-          className="aspect-[16/10]"
-        />
-        <span className="absolute left-3 top-12 flex gap-1.5">
-          <StatusBadge status={project.status} />
-          {project.ai && <AiBadge />}
-        </span>
-      </div>
-
-      <div className="space-y-2 px-1 pb-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-500 dark:text-zinc-400">{project.tag}</span>
-          <StackLogos stack={project.stack} max={featured ? 6 : 4} />
-        </div>
-        <h3 className="flex items-center gap-1.5 text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-          <span className="truncate">{project.title}</span>
-          <ArrowUpRight
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0 -translate-x-1 text-zinc-500 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 dark:text-zinc-400"
-          />
-        </h3>
-        <p className={`text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 ${featured ? "line-clamp-3" : "line-clamp-2"}`}>
-          {project.desc}
-        </p>
-      </div>
-    </motion.article>
-  );
-}

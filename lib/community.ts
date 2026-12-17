@@ -1,5 +1,5 @@
 // lib/community.ts
-// Shared helpers for the sidebar community chat (browser side).
+// Shared helpers for the community chat (browser side).
 
 import { site } from "@/data/site";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";

@@ -236,7 +236,7 @@ const CommunityContext = createContext<CommunityState>({
   toggle: () => {},
 });
 
-/** Wrap the page once; the sidebar widget and mobile header button read from it. */
+/** Wrap the page once; the top bar button reads from it. */
 export function CommunityProvider({ children }: { children: ReactNode }) {
   const enabled = useSyncExternalStore(
     () => () => {},
@@ -307,97 +307,10 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function RollingCount({ value }: { value: number }) {
-  return (
-    <span className="relative inline-flex overflow-hidden font-bold text-zinc-900 dark:text-zinc-100">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={value}
-          initial={{ y: "100%", opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: "-100%", opacity: 0 }}
-          transition={{ duration: 0.3, ease }}
-        >
-          {value}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
-
 /** Most viewer faces shown side by side before the rest become "+N". */
 const MAX_FACES = 3;
 
-/* ---------- sidebar widget ---------- */
-
-export default function CommunitySidebarWidget() {
-  const { enabled, viewers, count, open, toggle } = useContext(CommunityContext);
-  if (!enabled) return null;
-  // Up to three faces; everyone else is counted in a "+N" bubble at the end of the stack
-  const shown = viewers.slice(0, MAX_FACES);
-  const extra = viewers.length - shown.length;
-
-  return (
-    <MotionConfig reducedMotion="user">
-      <div className="space-y-2.5 px-1">
-        {/* Who's here */}
-        <div className="flex items-center gap-2">
-          <div className="flex -space-x-1.5">
-            <AnimatePresence initial={false}>
-              {shown.map((v) => (
-                <motion.span
-                  key={v.key}
-                  title={v.nickname}
-                  layout
-                  initial={{ opacity: 0, scale: 0.4, y: 4 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.4 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 26 }}
-                  className="rounded-full"
-                >
-                  <Avatar seed={v.seed} look={v.look} size={24} />
-                </motion.span>
-              ))}
-              {extra > 0 && (
-                <motion.span
-                  key="extra"
-                  layout
-                  initial={{ opacity: 0, scale: 0.4 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.4 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 26 }}
-                  className="flex h-6 min-w-6 items-center justify-center rounded-full bg-zinc-100 px-1 font-mono text-[9px] font-semibold text-zinc-600 ring-2 ring-white dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-950"
-                >
-                  +{extra}
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-
-        <p className="flex items-center gap-1.5 font-mono text-[0.82em] text-zinc-500 md:text-[11px] dark:text-zinc-400">
-          <RollingCount value={count} />
-          {count === 1 ? "person" : "people"} viewing now
-        </p>
-
-        <button
-          type="button"
-          onClick={toggle}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          className={`group -mx-2.5 flex w-[calc(100%+1.25rem)] cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 font-mono text-[0.95em] transition-colors md:text-xs ${
-            open
-              ? "bg-zinc-100/80 font-semibold text-zinc-900 dark:bg-zinc-900/80 dark:text-zinc-100"
-              : "text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900/80 dark:hover:text-zinc-100"
-          }`}
-        >
-          <MessagesSquare aria-hidden="true" className="h-[1.1em] w-[1.1em] text-zinc-500 md:h-3.5 md:w-3.5 transition-transform duration-300 group-hover:-rotate-12 dark:text-zinc-400" />
-          community chat
-        </button>
-      </div>
-    </MotionConfig>
-  );
-}
+/* ---------- top bar button ---------- */
 
 // A face opens its space (18px: its width less the overlap) while it fades and grows in; the reverse as it leaves
 const faceMotion = {
@@ -550,14 +463,6 @@ function ChatPanel({
       }
     };
   }, [open, onClose]);
-
-  // Desktop: the sidebar fades away while the chat is open (globals.css: html.community-open)
-  useEffect(() => {
-    if (!open || !isDesktop) return;
-    const root = document.documentElement;
-    root.classList.add("community-open");
-    return () => root.classList.remove("community-open");
-  }, [open, isDesktop]);
 
   // Load history, then stream new messages + typing while open
   useEffect(() => {
@@ -723,8 +628,8 @@ function ChatPanel({
       <AnimatePresence>
         {open && (
           <>
-            {/* The whole screen (sidebar too) turns into one page with the chat on top; on wide
-                screens the map sits on the right. z above the sidebar (z-100001) and section pages (z-99999).
+            {/* The whole screen turns into one page with the chat on top; on wide
+                screens the map sits on the right. z above the top bar and the section pages.
                 Fully solid, so nothing from the page behind shows through (a blur would cost every frame). */}
             <motion.div
               key="backdrop"
