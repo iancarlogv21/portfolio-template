@@ -60,7 +60,7 @@ export default function DemoPlayer({
           onOpen?.();
           setOpen(true);
         }}
-        className={`group/play inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-zinc-900/85 py-1.5 pl-1.5 pr-3.5 font-mono text-[10px] uppercase tracking-wider text-white shadow-lg transition hover:bg-zinc-900 dark:bg-white/90 dark:text-zinc-900 dark:hover:bg-white ${className}`}
+        className={`group/play inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-zinc-900/85 py-1.5 pl-1.5 pr-3.5 font-mono text-[10px] uppercase tracking-wider text-white transition hover:bg-zinc-900 dark:bg-white/90 dark:text-zinc-900 dark:hover:bg-white ${className}`}
       >
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-zinc-900 transition-transform duration-300 group-hover/play:scale-110 dark:bg-zinc-900 dark:text-white">
           <Play className="ml-px h-3 w-3 fill-current" />

@@ -70,6 +70,19 @@ function Screen({
 }
 
 /**
+ * A device's soft shadow, drawn as a gradient under it. A blurred box-shadow on these big frames
+ * cost the GPU ~100ms when a project opened (it is drawn fresh each time); a gradient is nearly free.
+ */
+function DeviceShadow({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(24,24,27,0.28),rgba(24,24,27,0.1)_55%,transparent)] dark:bg-[radial-gradient(closest-side,rgba(0,0,0,0.7),rgba(0,0,0,0.25)_55%,transparent)] ${className}`}
+    />
+  );
+}
+
+/**
  * Clean device showcase: a desktop window and a tall phone side by side, both
  * scrolling through the live site, with the animated mascot. No labels or address bar.
  * Phones get the phone alone, large and portrait.
@@ -135,7 +148,9 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
 
       {/* Desktop window (tablets and up) */}
       {project.desktopScreen && !intro && (
-        <div className="absolute left-[5%] top-1/2 hidden w-[70%] -translate-y-1/2 overflow-hidden rounded-xl bg-white shadow-[0_24px_50px_-20px_rgba(24,24,27,0.35)] ring-1 ring-zinc-200 transition-transform duration-500 ease-out group-hover:-translate-y-[calc(50%+4px)] sm:block dark:ring-zinc-700">
+        <div className="absolute left-[5%] top-1/2 hidden w-[70%] -translate-y-1/2 transition-transform duration-500 ease-out group-hover:-translate-y-[calc(50%+4px)] sm:block">
+        <DeviceShadow className="inset-x-[4%] top-[calc(100%-18px)] h-10" />
+        <div className="relative overflow-hidden rounded-xl bg-white ring-1 ring-zinc-200 dark:ring-zinc-700">
           <div className="flex items-center gap-1.5 border-b border-zinc-100 bg-white px-3 py-2">
             <span className="h-2 w-2 rounded-full bg-zinc-200" />
             <span className="h-2 w-2 rounded-full bg-zinc-200" />
@@ -148,6 +163,7 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
           {project.demoVideo && (
             <DemoPlayer src={project.demoVideo} poster={project.demoPoster} title={project.title} className="absolute bottom-3 left-3 z-10" />
           )}
+        </div>
         </div>
       )}
 
@@ -162,7 +178,8 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
       )}
 
       {/* Phone: large and portrait on its own on phones, beside the desktop window on wider screens */}
-      <div className={`${intro && isPhone ? "bg-black" : "bg-white"} relative aspect-[393/852] w-[62%] max-w-[300px] rounded-[14%/6.5%] shadow-[0_0_0_6px_#18181b,0_0_0_7px_#52525b,0_30px_50px_-18px_rgba(24,24,27,0.45)] transition-transform duration-500 ease-out sm:absolute sm:right-[6%] sm:top-1/2 sm:h-[88%] sm:w-auto sm:max-w-none sm:-translate-y-1/2 sm:group-hover:-translate-y-[calc(50%+6px)]`}>
+      <div className={`${intro && isPhone ? "bg-black" : "bg-white"} relative aspect-[393/852] w-[62%] max-w-[300px] rounded-[14%/6.5%] isolate shadow-[0_0_0_6px_#18181b,0_0_0_7px_#52525b] transition-transform duration-500 ease-out sm:absolute sm:right-[6%] sm:top-1/2 sm:h-[88%] sm:w-auto sm:max-w-none sm:-translate-y-1/2 sm:group-hover:-translate-y-[calc(50%+6px)]`}>
+        <DeviceShadow className="-z-10 inset-x-[6%] top-[calc(100%-6px)] h-9" />
         <div className="h-full w-full overflow-hidden rounded-[inherit]">
           {intro && isPhone ? (
             // No poster: the clip starts from black, so nothing flashes before it plays
