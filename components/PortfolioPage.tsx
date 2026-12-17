@@ -251,7 +251,14 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     else if (isCertModalOpen) sectionTitle = `Certifications — ${SITE}`;
     else if (isRecModalOpen) sectionTitle = `Recommendations — ${SITE}`;
 
-    document.title = sectionTitle;
+    // On a quick first click, Next.js can still put the address's own title back after this: set it again
+    const setTitle = () => {
+      if (document.title !== sectionTitle) document.title = sectionTitle;
+    };
+    setTitle();
+    const watcher = new MutationObserver(setTitle);
+    watcher.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => watcher.disconnect();
   }, [isBlogModalOpen, isAllProjectsOpen, isExpModalOpen, isTechModalOpen, isCertModalOpen, isRecModalOpen]);
 
   

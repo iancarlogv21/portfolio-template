@@ -2,7 +2,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 
-type Transition = { finished: Promise<void> };
+type Transition = { ready: Promise<void>; finished: Promise<void> };
 
 let turning = 0;
 
@@ -28,7 +28,9 @@ export function turnPage(change: () => void) {
   const done = () => {
     if (turn === turning) root.classList.remove("page-turn"); // not while a newer one is running
   };
-  doc.startViewTransition(() => flushSync(change)).finished.then(done, done);
+  const transition = doc.startViewTransition(() => flushSync(change));
+  transition.ready.catch(() => {}); // a newer turn skips this one: nothing went wrong
+  transition.finished.then(done, done);
 }
 
 /** The same function for the life of the component, always running its latest version. */
