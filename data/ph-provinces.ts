@@ -1,6 +1,4 @@
-// data/ph-provinces.ts
-// ISO 3166-2:PH subdivision codes → names, used to label chat messages
-// with the sender's province (from Vercel's x-vercel-ip-country-region header).
+// Province names for the community chat. No need to edit.
 
 export const PH_SUBDIVISIONS: Record<string, string> = {
   // Provinces

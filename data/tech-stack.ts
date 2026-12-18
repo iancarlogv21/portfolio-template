@@ -1,5 +1,4 @@
-// data/tech-stack.ts
-// Brand logos (path + color) from Simple Icons. Items without a brand logo use a line icon fallback.
+// Your stack. Logos come from simpleicons.org: copy a brand's SVG path and color from there.
 
 export type TechFallback = "audio" | "api" | "design" | "flame" | "music";
 
@@ -291,7 +290,6 @@ const byName = new Map(
   techCategories.flatMap((c) => c.items).map((i) => [i.name, i] as const)
 );
 
-/** Look up an item by name (used by the home page stack). */
 export function getTech(name: string): TechItem {
   return byName.get(name) ?? { name };
 }

@@ -1,6 +1,4 @@
-// data/certifications.ts
-// Single source for every certificate shown on the site. Replace the samples with your own:
-// put each certificate's PDF in /public/certificates and point `pdf` and `link` at it.
+// Your certificates. Put each PDF in public/certificates and set `pdf` to its path.
 
 /** "generic" draws a plain seal; the others draw that issuer's logo. */
 export type CertLogo = "generic" | "google" | "ibm" | "cisco" | "simplilearn";
@@ -84,7 +82,7 @@ const sampleFour: Certification = {
 /** The three on the home page, left to right. The middle one stands out, and comes first on phones. */
 export const highlightedCerts: Certification[] = [sampleOne, featuredCert, sampleTwo];
 
-/** Grouped list for the Certifications page. `featured`: the category also lists the featured certificate (first, and counted). */
+/** Groups on the Certifications page. `featured: true` also lists your most important one there. */
 export const certCategories: { name: string; certs: Certification[]; featured?: boolean }[] = [
   { name: "Programming & IT", certs: [sampleOne, sampleTwo], featured: true },
   { name: "Data & AI", certs: [sampleThree, sampleFour] },

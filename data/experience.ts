@@ -1,5 +1,4 @@
-// data/experience.ts
-// Single source for the experience timeline (home section + full history). Replace the samples.
+// Your timeline, newest first. The home page shows the first two entries and your school.
 
 export type ExperienceType = "education" | "project" | "credential" | "community";
 

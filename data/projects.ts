@@ -1,6 +1,5 @@
-// data/projects.ts
-// Single source for every project (home section, all-projects grid, detail panel).
-// Replace the samples with your own projects; screenshots go in /public (see README).
+// Your projects. Copy a block to add one and delete the samples.
+// Screenshots go in public/ (see the README for sizes).
 
 import {
   Bell,
@@ -321,15 +320,10 @@ export const portfolioItems: ProjectItem[] = [
   },
 ];
 
-/**
- * srcSet pairing a card/slide image with its 600px copy (same name, "-600.webp"),
- * so small cards decode a quarter of the pixels. Use with sizes="auto" on lazy images.
- */
 export function smallSrcSet(src: string) {
   return `${src.replace(/\.(webp|png|jpe?g)$/, "-600.webp")} 600w, ${src} 1400w`;
 }
 
-/** srcSet for a capture with smaller copies, or undefined. */
 export function captureSrcSet(c: ScreenCapture) {
   const base = c.src.replace(/\.webp$/, "");
   if (c.wide) return `${base}-720.webp 720w, ${c.src} ${c.width}w`;

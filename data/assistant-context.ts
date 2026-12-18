@@ -1,7 +1,4 @@
-// data/assistant-context.ts
-// Grounded knowledge for the AI assistant (the "Ask ___'s AI" chat).
-// Server-only: imported by app/api/chat/route.ts. Most of it is built from the other data files;
-// write anything else the assistant should know in ABOUT below. Anything not written here, it should not claim.
+// What Ask AI knows. Most of it comes from the other data files; add anything else in ABOUT.
 
 import { site } from "@/data/site";
 import { portfolioItems } from "@/data/projects";

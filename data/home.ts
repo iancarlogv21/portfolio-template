@@ -1,5 +1,4 @@
-// data/home.ts
-// The short lists on the home page that have no page of their own: "what i do" and the stack chips.
+// The "what i do" list and the stack chips on the home page.
 import { Code, Palette, Smartphone, Sparkles, Wrench, type LucideIcon } from "lucide-react";
 
 export type Service = {

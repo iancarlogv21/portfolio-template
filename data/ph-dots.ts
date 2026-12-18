@@ -1,11 +1,7 @@
-// data/ph-dots.ts
-// Dot map of the Philippines for the community chat's "where everyone is" map.
-// Generated from Natural Earth (public domain) land shapes on a hex grid, one dot every
-// ~14 km; tiny islands keep one dot each. Units are SVG user units in a 390 x 672 box.
+// Map for the community chat, made from Natural Earth data (public domain). No need to edit.
 
 export const PH_MAP = { width: 390, height: 672 };
 
-// Equirectangular projection used to make the dots (lon/lat -> SVG units)
 const LON0 = 116.8;
 const LAT0 = 21.3;
 const K = 40;
@@ -15,7 +11,6 @@ export function projectPH(lat: number, lng: number) {
   return { x: (lng - LON0) * K * COS, y: (LAT0 - lat) * K };
 }
 
-/** True when a point falls inside the map box (Philippines and nearby sea). */
 export function inPHBox(lat: number, lng: number) {
   return lat > 4.3 && lat < 21.4 && lng > 116.6 && lng < 127;
 }
@@ -27,7 +22,6 @@ export const PH_DOTS: [number, number][] = RAW.split(";").map((p) => {
   return [Number(x), Number(y)];
 });
 
-/** All dots as ONE path (a tiny circle per dot): a single DOM node instead of ~1,800. */
 export const PH_DOTS_PATH = PH_DOTS.map(
   ([x, y]) => `M${x - 1.75} ${y}a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0 -3.5 0`
 ).join("");

@@ -1,6 +1,4 @@
-// data/recommendations.ts
-// What people say about working with you (home page quote tile and the Recommendations page).
-// Replace these samples with real quotes, and only with the person's permission.
+// Quotes from people you've worked with, used with their permission. The first one is on the home page.
 
 export type Recommendation = { name: string; role: string; initials: string; text: string };
 
