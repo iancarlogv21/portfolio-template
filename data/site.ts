@@ -1,6 +1,4 @@
-// data/site.ts
-// Who this portfolio belongs to. Change these values first: the name, links and contact details
-// shown across the site (top bar, hero, page titles, link previews, the AI assistant) all come from here.
+// Start here: your name, links and photo. Every page reads them from this file.
 
 export const site = {
   /** Full name, shown in the top bar, hero and page titles. */
@@ -30,17 +28,17 @@ export const site = {
   /** One or two sentences about you, for search engines and link previews. */
   description:
     "Your Name is a full-stack developer who builds modern web apps with Next.js, TypeScript and Supabase.",
-  /** Your GitHub username: the GitHub activity section and its badges are read from this profile. */
-  githubUsername: "octocat",
-  /** Links shown under the bio (and listed for search engines). */
+  /** Your GitHub username, e.g. "octocat". Until it is set, the GitHub section shows a sample year. */
+  githubUsername: "",
+  /** Links shown under your bio. */
   links: [
     { label: "GitHub", href: "https://github.com/octocat" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/your-profile/" },
   ],
-  /** Your Credly profile, if you have one (the certifications page links to it). Leave "" to hide. */
+  /** Your Credly profile. Leave "" to hide the link. */
   credly: "",
-  /** Profile photo in /public (PNG or JPG), shown in the hero, the chat and the link preview image. */
-  photo: "/placeholder/profile.png",
+  /** Your photo in public/, as PNG or JPG. */
+  photo: "/placeholder/portrait.png",
 } as const;
 
 /** Page title used across the site, e.g. "Your Name — Full-Stack Developer". */

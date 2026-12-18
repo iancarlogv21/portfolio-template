@@ -1,4 +1,3 @@
-// components/home/GithubYear.tsx
 "use client";
 
 import { startTransition, useEffect, useMemo, useState, type CSSProperties } from "react";
@@ -11,21 +10,30 @@ const USER = site.githubUsername;
 export const GITHUB_URL = `https://github.com/${USER}`;
 const EMPTY_WEEKS = 53;
 
-/** A year on GitHub: one dot per day (the more done, the bigger), the total and the badges. */
+function sampleYear(): Day[] {
+  const today = new Date();
+  return Array.from({ length: 365 }, (_, i) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 364 + i);
+    const busy = 0.45 + 0.35 * Math.sin(i / 19) + (date.getDay() % 6 === 0 ? -0.35 : 0);
+    const roll = ((i * 2654435761) % 1000) / 1000;
+    const level = (roll > busy ? 0 : roll > busy * 0.55 ? 1 : roll > busy * 0.25 ? 2 : roll > busy * 0.1 ? 3 : 4) as Day["level"];
+    return { date: date.toISOString().slice(0, 10), count: level * 2, level };
+  });
+}
+
 export default function GithubYear() {
   const [days, setDays] = useState<Day[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [badges, setBadges] = useState<Achievement[]>([]);
 
   useEffect(() => {
+    if (!USER) return startTransition(() => setDays(sampleYear()));
     const ctrl = new AbortController();
     const { signal } = ctrl;
-    // Transitions: React builds the ~370 dots in small pieces between frames, so a phone never freezes
     fetch(`https://github-contributions-api.jogruber.de/v4/${USER}?y=last`, { signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((j: { contributions: Day[] }) => startTransition(() => setDays(j.contributions)))
       .catch((e) => e?.name !== "AbortError" && setFailed(true));
-    // Badges come from the public profile, through our own route
     fetch("/api/github/achievements", { signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { achievements?: Achievement[] } | null) => j?.achievements && startTransition(() => setBadges(j.achievements!)))
@@ -33,7 +41,6 @@ export default function GithubYear() {
     return () => ctrl.abort();
   }, []);
 
-  // Weeks are columns that start on Sunday; the first one may begin with empty spots
   const dots = useMemo(() => {
     const blanks = days?.length ? new Date(days[0].date + "T00:00:00").getDay() : 0;
     return [
@@ -52,7 +59,9 @@ export default function GithubYear() {
       </div>
       <div className="gh-foot">
         <p>
-          {failed
+          {!USER
+            ? "A sample year: add your GitHub username in data/site.ts"
+            : failed
             ? "GitHub can't be reached right now"
             : total === undefined
               ? "\u00a0"
