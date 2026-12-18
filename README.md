@@ -4,7 +4,7 @@
 
 A developer portfolio built with Next.js, TypeScript, Tailwind CSS and Framer Motion. It is monochrome, works in light and dark mode, and is tuned to scroll smoothly on phones.
 
-![The home page on a computer in light and dark mode, and on a phone](docs/preview.webp)
+![The home page on a computer in light and dark mode, and on a phone](docs/preview-2.webp)
 
 It comes with sample content. Replace it with your own and the site is yours.
 
@@ -12,11 +12,11 @@ It comes with sample content. Replace it with your own and the site is yours.
 
 - A home page in one centred column: a short intro, projects, services, certifications, GitHub, stack, experience, blog and recommendations
 - Project cards held like a hand of cards: click, drag, swipe or use the arrow keys
-- One top bar on every page, and a soft cross-fade between pages
+- One top bar on every page with your name and role, and a soft cross-fade between pages
 - A page for each section (`/projects`, `/certifications`, `/stack`, `/experience`, `/recommendations`, `/blog`) that search engines can index
 - Phone and desktop frames that scroll through full-page screenshots of your apps
 - Your year on GitHub as dots (the more done in a day, the bigger the dot), the total and your achievement badges, read from your public profile
-- A blog whose home page section is laid out like a newspaper
+- A blog: the three newest posts on the home page with their pictures, and a reading progress bar on each post
 - An email button that works everywhere: Gmail on computers, the email app on phones
 - Light and dark mode: it follows the device until the visitor picks one, and changes with a circular reveal
 - Subtle UI sounds that visitors can mute
@@ -39,12 +39,12 @@ Everything you need to edit is in `data/` and `public/`:
 
 | File | What it holds |
 | --- | --- |
-| `data/site.ts` | Your name, role, bio, email, links, location, GitHub username and photo. **Start here.** |
+| `data/site.ts` | Your name, role, bio, email, links, location, GitHub username and photo. **Start here.** Until you add a GitHub username, the GitHub section shows a sample year |
 | `data/projects.ts` | Your projects. With a `card`, a project joins the hand of cards on the home page; with `showcase: true`, it is a large card on the Projects page. |
 | `data/home.ts` | What you do, and the stack chips on the home page |
 | `data/certifications.ts` | Your certificates, and which three are on the home page |
 | `data/experience.ts` | Your timeline. The home page shows the first two entries and your school |
-| `data/blogs.ts` | Blog posts, newest first. The one with `lead: true` is the big story on the home page |
+| `data/blogs.ts` | Blog posts, newest first. The home page shows the first three. A post without a picture gets a cover drawn with its title |
 | `data/recommendations.ts` | Quotes from people you've worked with. The first one is on the home page |
 | `data/tech-stack.ts` | Your stack, with brand logos from Simple Icons |
 | `data/assistant-context.ts` | Extra facts for the AI assistant (the rest comes from the files above) |
