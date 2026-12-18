@@ -1,26 +1,21 @@
-// data/blogs.ts
-/*
- * To add a post: copy one of the blocks below to the TOP of the list (newest first) and fill it in.
- * The home page, the Blog page and the AI assistant all read this list, so nothing else needs changing.
- */
+// Your blog posts, newest first. To add one, copy a block to the top of the list.
+// The home page shows the first three.
 export interface BlogPost {
   slug: string;
   title: string;
   date: string;
   readTime: string;
+  /** A picture link, or "" for a cover drawn with the title. */
   image: string;
   snippet: string;
   /** One to three short subjects. */
   topics: string[];
   /** "In short": the main points, shown beside the post. Optional. */
   points?: string[];
-  /** The big story in the middle of the home page's newspaper (one post only). */
-  lead?: boolean;
   /** An empty line starts a new paragraph. */
   content: string;
 }
 
-// The samples explain how to use this template. Replace them with your own posts.
 export const blogs: BlogPost[] = [
   {
     slug: "choosing-projects",
@@ -48,7 +43,6 @@ Old coursework can go at the bottom of the Projects page or come off the list. N
     snippet: "Where to change the name, the photo, the projects and everything else in this template.",
     topics: ["Guide", "Setup"],
     points: ["Start with data/site.ts.", "Every list on the site is one file in data/.", "Pictures go in public/."],
-    lead: true,
     content: `Everything you read on this site comes from a few files in the data folder. You can make the whole portfolio yours without touching a component.
 
 Start with data/site.ts. It holds your name, role, email, links and photo, and the top bar, the page titles, the link preview and the assistant all read it. Save the file and the page changes right away.

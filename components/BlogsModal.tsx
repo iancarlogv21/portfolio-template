@@ -1,38 +1,23 @@
-// components/BlogsModal.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowLeft, LayoutGrid, LayoutList } from "lucide-react";
 import { blogs, type BlogPost } from "@/data/blogs";
 import { site } from "@/data/site";
 import { playSound } from "@/utils/sound";
 import { turnPage } from "@/utils/turnPage";
+import { createPortal } from "react-dom";
 import PageBackdrop from "./PageBackdrop";
+import PostCover from "./PostCover";
 
 interface BlogsModalProps {
   isOpen?: boolean;
-  /** Opens straight on this post (from the home page). */
   initialSlug?: string | null;
   onClose?: () => void;
 }
 
 const small = "font-mono text-[11px] text-zinc-500 dark:text-zinc-400";
 const label = "font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400";
-
-/** A post's photo in black and white, in the size it is shown at. */
-function Photo({ post, width, className }: { post: BlogPost; width: number; className: string }) {
-  const at = (w: number) => post.image.replace(/([?&]w=)\d+/, `$1${w}`);
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={at(width)}
-      srcSet={post.image.includes("w=") ? `${at(width)} 1x, ${at(width * 2)} 2x` : undefined}
-      alt=""
-      decoding="async"
-      className={`block w-full bg-zinc-100 object-cover grayscale dark:bg-zinc-900 ${className}`}
-    />
-  );
-}
 
 function Topics({ post }: { post: BlogPost }) {
   return (
@@ -52,10 +37,11 @@ function Topics({ post }: { post: BlogPost }) {
 export default function BlogsModal({ isOpen, initialSlug = null }: BlogsModalProps) {
   const [isGrid, setIsGrid] = useState(false);
   const [slug, setSlug] = useState<string | null>(initialSlug);
+  const posts = blogs;
 
   if (!isOpen) return null;
 
-  const index = blogs.findIndex((b) => b.slug === slug);
+  const index = posts.findIndex((b) => b.slug === slug);
   const open = (next: string | null) => {
     playSound("click");
     turnPage(() => setSlug(next));
@@ -64,13 +50,12 @@ export default function BlogsModal({ isOpen, initialSlug = null }: BlogsModalPro
   return (
     <div className="section-page">
       <PageBackdrop />
-      {/* A new box for every post, so each one opens at its top */}
       <div key={slug ?? "list"} data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain px-6 pb-24 pt-8 md:pt-12">
         <div className="page-column">
           {index >= 0 ? (
-            <Post index={index} onOpen={open} />
+            <Post posts={posts} index={index} onOpen={open} />
           ) : (
-            <List isGrid={isGrid} onGrid={setIsGrid} onOpen={open} />
+            <List posts={posts} isGrid={isGrid} onGrid={setIsGrid} onOpen={open} />
           )}
         </div>
       </div>
@@ -78,10 +63,18 @@ export default function BlogsModal({ isOpen, initialSlug = null }: BlogsModalPro
   );
 }
 
-/* ---------- All posts: the newest one large, the rest below it ---------- */
-
-function List({ isGrid, onGrid, onOpen }: { isGrid: boolean; onGrid: (grid: boolean) => void; onOpen: (slug: string) => void }) {
-  const [latest, ...rest] = blogs;
+function List({
+  posts,
+  isGrid,
+  onGrid,
+  onOpen,
+}: {
+  posts: BlogPost[];
+  isGrid: boolean;
+  onGrid: (grid: boolean) => void;
+  onOpen: (slug: string) => void;
+}) {
+  const [latest, ...rest] = posts;
   const views = [
     { grid: false, title: "List view", Icon: LayoutList },
     { grid: true, title: "Grid view", Icon: LayoutGrid },
@@ -90,7 +83,7 @@ function List({ isGrid, onGrid, onOpen }: { isGrid: boolean; onGrid: (grid: bool
   return (
     <>
       <header>
-        <span className={label}>Archive · {String(blogs.length).padStart(2, "0")} posts</span>
+        <span className={label}>Archive · {String(posts.length).padStart(2, "0")} posts</span>
         <h1 className="font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100">blog</h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           Thoughts, tutorials, and notes on full-stack development, software engineering, and building things.
@@ -102,7 +95,7 @@ function List({ isGrid, onGrid, onOpen }: { isGrid: boolean; onGrid: (grid: bool
         onClick={() => onOpen(latest.slug)}
         className="group mt-8 grid w-full cursor-pointer overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left transition-colors hover:border-zinc-400 md:grid-cols-[1.1fr_1fr] dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
       >
-        <Photo post={latest} width={640} className="h-52 md:h-full md:min-h-[300px]" />
+        <PostCover post={latest} width={640} className="h-52 md:h-full md:min-h-[300px]" />
         <span className="flex flex-col p-6 md:p-8">
           <span className={small}>
             <span className="font-semibold text-zinc-900 dark:text-zinc-100">Latest</span>, {latest.date}
@@ -154,7 +147,7 @@ function List({ isGrid, onGrid, onOpen }: { isGrid: boolean; onGrid: (grid: bool
                 onClick={() => onOpen(post.slug)}
                 className={`group block w-full cursor-pointer text-left ${isGrid ? "" : "py-6 md:grid md:grid-cols-[210px_1fr] md:gap-7"}`}
               >
-                <Photo post={post} width={420} className={`rounded-xl ${isGrid ? "h-52" : "h-44 md:h-[136px]"}`} />
+                <PostCover post={post} width={420} className={`rounded-xl ${isGrid ? "h-52" : "h-44 md:h-[136px]"}`} />
                 <span className={`flex flex-col ${isGrid ? "pt-4" : "pt-4 md:pt-0"}`}>
                   <span className={small}>
                     {post.date}, {post.readTime} read
@@ -176,16 +169,16 @@ function List({ isGrid, onGrid, onOpen }: { isGrid: boolean; onGrid: (grid: bool
   );
 }
 
-/* ---------- One post ---------- */
-
-function Post({ index, onOpen }: { index: number; onOpen: (slug: string | null) => void }) {
-  const post = blogs[index];
+function Post({ posts, index, onOpen }: { posts: BlogPost[]; index: number; onOpen: (slug: string | null) => void }) {
+  const post = posts[index];
+  const article = useRef<HTMLElement>(null);
+  const text = useRef<HTMLDivElement>(null);
   const [first, ...body] = post.content.split(/\n\s*\n/);
-  // The next older post, then the one after it; the list starts over at its end
-  const more = [1, 2].map((n) => blogs[(index + n) % blogs.length]).filter((p, i, all) => p !== post && all.indexOf(p) === i);
+  const more = [1, 2].map((n) => posts[(index + n) % posts.length]).filter((p, i, all) => p !== post && all.indexOf(p) === i);
 
   return (
-    <article>
+    <article ref={article}>
+      <ReadingBar article={article} text={text} />
       <button
         type="button"
         onClick={() => onOpen(null)}
@@ -209,7 +202,7 @@ function Post({ index, onOpen }: { index: number; onOpen: (slug: string | null) 
         </div>
       </div>
 
-      <Photo post={post} width={900} className="mt-8 h-56 rounded-2xl md:h-[380px]" />
+      <PostCover post={post} width={900} className="mt-8 h-56 rounded-2xl md:h-[380px]" />
 
       <div className="mt-8 grid gap-8 md:mt-10 md:grid-cols-[210px_1fr] md:gap-12">
         <aside className="space-y-7 md:sticky md:top-0 md:self-start">
@@ -233,7 +226,7 @@ function Post({ index, onOpen }: { index: number; onOpen: (slug: string | null) 
           </div>
         </aside>
 
-        <div className="max-w-[62ch] space-y-5 text-[15px] leading-[1.75] text-zinc-700 md:text-base md:leading-[1.8] dark:text-zinc-300">
+        <div ref={text} className="max-w-[62ch] space-y-5 text-[15px] leading-[1.75] text-zinc-700 md:text-base md:leading-[1.8] dark:text-zinc-300">
           <p className="text-lg leading-relaxed text-zinc-900 md:text-xl md:leading-relaxed dark:text-zinc-100">{first}</p>
           {body.map((p) => (
             <p key={p}>{p}</p>
@@ -261,7 +254,7 @@ function Post({ index, onOpen }: { index: number; onOpen: (slug: string | null) 
                 onClick={() => onOpen(p.slug)}
                 className="grid w-full cursor-pointer grid-cols-[104px_1fr] items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-3 text-left transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
               >
-                <Photo post={p} width={210} className="h-20 rounded-lg" />
+                <PostCover post={p} width={210} className="h-20 rounded-lg" />
                 <span>
                   <span className="block text-sm font-bold leading-snug tracking-tight text-zinc-900 dark:text-zinc-100">{p.title}</span>
                   <span className={`mt-1 block ${small}`}>
@@ -274,5 +267,40 @@ function Post({ index, onOpen }: { index: number; onOpen: (slug: string | null) 
         </nav>
       )}
     </article>
+  );
+}
+
+function ReadingBar({ article, text }: { article: RefObject<HTMLElement | null>; text: RefObject<HTMLDivElement | null> }) {
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const start = article.current?.getBoundingClientRect().top ?? 0;
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const a = article.current?.getBoundingClientRect();
+      const t = text.current?.getBoundingClientRect();
+      if (!a || !t || !bar.current) return;
+      const read = Math.max(0, start - a.top);
+      const left = Math.max(0, t.bottom - window.innerHeight);
+      bar.current.style.transform = `scaleX(${read + left === 0 ? 1 : read / (read + left)})`;
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(draw);
+    };
+    draw();
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      document.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [article, text]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div aria-hidden="true" className="reading-bar pointer-events-none fixed inset-x-0 top-0 z-[99999] h-[3px]">
+      <div ref={bar} className="h-full origin-left bg-zinc-900 dark:bg-zinc-100" style={{ transform: "scaleX(0)" }} />
+    </div>,
+    document.body
   );
 }

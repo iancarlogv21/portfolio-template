@@ -1,6 +1,3 @@
-// components/home/HomePage.tsx
-// The home page: one centred column, black and white. Styles are in home.css, under .hm (the
-// wrapper in PortfolioPage.tsx). "See all" links open the section pages.
 "use client";
 
 import { memo, useEffect, useRef, type CSSProperties, type RefObject } from "react";
@@ -8,7 +5,8 @@ import { Briefcase, GraduationCap, Mail, MapPin } from "lucide-react";
 import { Logo } from "@/components/CertCards";
 import { typeIcons } from "@/components/ExperienceModal";
 import { recommendations } from "@/data/recommendations";
-import { blogs, type BlogPost } from "@/data/blogs";
+import { blogs } from "@/data/blogs";
+import PostCover from "@/components/PostCover";
 import { highlightedCerts } from "@/data/certifications";
 import { timeline } from "@/data/experience";
 import { services, stackChips } from "@/data/home";
@@ -29,14 +27,11 @@ type Props = {
 const credly: { label: string; href: string }[] = site.credly ? [{ label: "Credly", href: site.credly }] : [];
 const profiles = [...site.links, ...credly];
 
-// The first quote in data/recommendations.ts, and the faces of the rest
 const [quote, ...others] = recommendations;
 
-// The two newest entries of data/experience.ts; school has its own line under them
 const school = timeline.find((t) => t.type === "education");
 const work = timeline.filter((t) => t.type !== "education").slice(0, 2);
 
-/** An opening quotation mark; home.css turns the one at the end of the text around. */
 function QuoteMark() {
   return (
     <svg className="quote-mark" viewBox="0 0 34 24" aria-hidden="true">
@@ -84,7 +79,7 @@ function HomePage({ onNavigate, onOpenProject, onOpenPost }: Props) {
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="portrait" src={site.photo} alt={site.name} width={720} height={552} fetchPriority="high" />
+          <img className="portrait" src={site.photo} alt={site.name} width={640} height={780} fetchPriority="high" />
         </section>
 
         <section id="projects" className="dotted from-right">
@@ -151,9 +146,11 @@ function HomePage({ onNavigate, onOpenProject, onOpenPost }: Props) {
         <section id="github">
           <Heading
             link={
-              <a className="see-all" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-                @{site.githubUsername}
-              </a>
+              site.githubUsername && (
+                <a className="see-all" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                  @{site.githubUsername}
+                </a>
+              )
             }
           >
             github
@@ -230,25 +227,28 @@ function HomePage({ onNavigate, onOpenProject, onOpenPost }: Props) {
         </section>
 
         <section id="blog" className="dotted from-left">
-          <div className="paper">
-            <div className="paper-top">
-              <span>by {site.name}</span>
-              <h2>
-                <strong>blog</strong>
-              </h2>
-              <PageLink href="/blog" className="paper-all" onOpen={() => onNavigate("blogs")}>
+          <Heading
+            link={
+              <PageLink href="/blog" onOpen={() => onNavigate("blogs")}>
                 see all
               </PageLink>
-            </div>
-            <div className="paper-cols">
-              {newest && <Story post={newest} paragraphs={3} onOpen={onOpenPost} />}
-              <Story post={leadPost} paragraphs={3} onOpen={onOpenPost} lead />
-              <div className="col">
-                {older.map((post, i) => (
-                  <Story key={post.slug} post={post} paragraphs={i + 1} onOpen={onOpenPost} />
-                ))}
-              </div>
-            </div>
+            }
+          >
+            blog
+          </Heading>
+          <div className="posts">
+            {blogs.slice(0, 3).map((post) => (
+              <PageLink key={post.slug} href="/blog" className="post" onOpen={() => onOpenPost(post.slug)}>
+                <PostCover post={post} width={420} className="post-pic" />
+                <span className="post-text">
+                  <em>{post.topics[0]}</em>
+                  <b>{post.title}</b>
+                  <time>
+                    {post.date}, {post.readTime} read
+                  </time>
+                </span>
+              </PageLink>
+            ))}
           </div>
         </section>
 
@@ -308,7 +308,6 @@ function EmailButton({ label = "Email me" }: { label?: string }) {
   );
 }
 
-/** A stop on the experience line: the newer, the bigger. */
 function Stop({ size }: { size: number }) {
   return (
     <span className="exp-line" aria-hidden="true">
@@ -317,56 +316,8 @@ function Stop({ size }: { size: number }) {
   );
 }
 
-
-// Kept as it is while other pages open and close over it
 export default memo(HomePage);
 
-// The newspaper fills itself from data/blogs.ts: the lead in the middle, the newest post on the
-// left and the next two on the right
-const leadPost = blogs.find((b) => b.lead) ?? blogs[0];
-const [newest, ...rest] = blogs.filter((b) => b !== leadPost);
-const older = rest.slice(0, 2);
-
-/** One post of the front page: a few paragraphs of the real text. */
-function Story({
-  post,
-  paragraphs,
-  lead = false,
-  onOpen,
-}: {
-  post: BlogPost;
-  paragraphs: number;
-  lead?: boolean;
-  onOpen: (slug: string) => void;
-}) {
-  const text = post.content.split(/\n\s*\n/);
-  // A first paragraph that only repeats the title is left out of the lead
-  const from = lead && text[0].toLowerCase().includes(post.title.toLowerCase()) ? 1 : 0;
-  return (
-    <PageLink href="/blog" className={lead ? "story lead" : "story"} onOpen={() => onOpen(post.slug)}>
-      <b>{post.title}</b>
-      {lead && (
-        <span className="story-pic">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={post.image} alt="" loading="lazy" />
-        </span>
-      )}
-      <i>
-        {post.date}, {post.readTime} read
-      </i>
-      <div className={lead ? "two-cols" : undefined}>
-        {text.slice(from, from + paragraphs).map((t) => (
-          <p key={t}>{t}</p>
-        ))}
-      </div>
-    </PageLink>
-  );
-}
-
-/**
- * Blocks below the first screen come up once as they are reached. They are prepared ahead: nearly
- * see-through instead of hidden, so the browser has already drawn them and the first scroll is smooth.
- */
 function useRiseOnScroll(main: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const root = main.current?.parentElement;

@@ -122,16 +122,21 @@ test("Details opens that project", async ({ page }) => {
   await expect(page.locator(".section-page").getByRole("heading", { name: cards[0] })).toBeVisible();
 });
 
-test("a story in the newspaper opens that post", async ({ page }) => {
-  const lead = blogs.find((b) => b.lead) ?? blogs[0];
+test("a post on the home page opens that post", async ({ page }) => {
   await open(page, "/");
-  await press(page.locator(".lead"));
+  await expect(page.locator(".post")).toHaveCount(Math.min(3, blogs.length));
+  await press(page.locator(".post").first());
   await expect(page).toHaveURL("/blog");
-  await expect(page.locator(".section-page").getByRole("heading", { level: 1 })).toHaveText(lead.title);
+  await expect(page.locator(".section-page").getByRole("heading", { level: 1 })).toHaveText(blogs[0].title);
 });
 
 test("GitHub: one dot per day and the total", async ({ page }) => {
   await open(page, "/");
+  if (!site.githubUsername) {
+    await expect(page.locator(".gh-foot")).toContainText("sample year");
+    await expect(page.locator('.gh-cells i:not([style*="hidden"])')).toHaveCount(365);
+    return;
+  }
   const total = year.reduce((sum, d) => sum + d.count, 0);
   await expect(page.locator(".gh-foot")).toContainText(`${total.toLocaleString("en-US")} contributions`);
   await expect(page.locator('.gh-cells i:not([style*="hidden"])')).toHaveCount(year.length);

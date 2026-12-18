@@ -1,10 +1,4 @@
-/* components/home/home.css
-   The home page and the top bar, all under .hm. The section pages (.section-page) only share its
-   colours, dots and highlight; what is inside them keeps its own styles.
-   Colours are variables, switched by the "dark" class on <html>. Sizes: phones up to 767px,
-   tablets from 768px, the full 860px column from 900px. */
-
-/* ---------- Colours and shared pieces ---------- */
+/* Colours: light mode here, dark mode in .dark below */
 .hm,
 .section-page {
   --bg: #fdfdfd;
@@ -30,8 +24,6 @@
   --fg: #33333a;
   --t2: #6b6b74;
 }
-/* iPhones and older browsers: the same spring as a plain curve. Safari runs linear() on the busy main
-   thread instead of the graphics chip, and browsers without it would not animate at all. */
 @supports (-webkit-touch-callout: none) or (not (transition-timing-function: linear(0, 1))) {
   .hm,
   .section-page {
@@ -244,7 +236,7 @@
   :is(.hm, .section-page) .hero-dots { height: 540px; }
 }
 
-/* ---------- Header ---------- */
+/* Header */
 .hm header {
   position: sticky;
   top: 0;
@@ -264,8 +256,8 @@
   letter-spacing: -.025em;
   font-size: 15.5px;
 }
-.hm .brand small { margin-top: 3px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--t3); }
-.hm .role { font-size: 14.5px; color: var(--t2); white-space: nowrap; }
+.hm .brand { line-height: 1.18; }
+.hm .brand small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--t3); }
 .hm .tools button:hover {
   background: var(--l2);
   color: var(--fg);
@@ -280,34 +272,28 @@
 .dark .hm .theme-btn svg:last-child { opacity: 1; transform: none; }
 @media (max-width: 767px) {
   .hm header { height: 60px; padding: 0 16px; }
-  .hm .brand { line-height: 1.15; }
-  .hm .brand small { display: block; }
 }
 @media (min-width: 768px) {
   .hm header { height: 64px; --side: max(24px, calc((100% - var(--scrollbar, 0px) / var(--zoom)) / 2 - 430px));
     padding: 0 calc(var(--side) + var(--scrollbar, 0px) / var(--zoom)) 0 var(--side); }
-  /* Equal sides: the role sits exactly in the middle */
-  .hm .brand,
-  .hm .tools { flex: 1 0 0; }
   .hm .tools { justify-content: flex-end; }
 }
-/* The faces and the chat icon are one button */
-.hm .tools .who { display: flex; align-items: center; gap: 9px; width: auto; padding: 0 9px 0 12px; }
+.hm .tools .who { display: flex; align-items: center; gap: 9px; width: auto; padding: 0 9px 0 12px; position: relative; margin-right: 12px; }
+.hm .tools .who::after { content: ""; position: absolute; right: -7px; top: 10px; bottom: 10px; width: 1px; background: var(--ln); }
 .hm .faces { display: flex; }
-/* Each face opens its own space as it arrives (CommunityButton), so the others slide over */
 .hm .faces>span { display: flex; justify-content: flex-end; }
 .hm .faces img,
 .hm .faces .more {
   flex: none;
   width: 25px;
-  max-width: none; /* or the space each face opens would squeeze it */
+  max-width: none;
   height: 25px;
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--bg);
 }
 .hm .faces img { margin-left: -7px; filter: grayscale(1); }
 .hm .faces .more {
-  position: relative; /* over the face before it */
+  position: relative;
   display: grid;
   place-items: center;
   background: var(--l2);
@@ -316,7 +302,7 @@
   color: var(--fg);
 }
 
-/* ---------- Hero ---------- */
+/* Hero */
 .hm .pill {
   align-items: center;
   gap: 8px;
@@ -407,7 +393,7 @@
   .hm .portrait { width: 320px; height: 390px; }
 }
 
-/* ---------- Projects ---------- */
+/* Projects */
 .hm .fan { position: relative; display: grid; place-items: center; outline-offset: 8px; }
 .hm .card {
   grid-area: 1/1;
@@ -510,8 +496,6 @@
   z-index: -1;
 }
 .hm .card[data-p="0"]::after { opacity: 1; }
-/* Cards behind are dimmed by one sheet in the card's own colour, so a turn fades one thing per card
-   and not each of its parts (which kept phones busy) */
 .hm .card::before {
   content: "";
   position: absolute;
@@ -637,7 +621,7 @@
   .hm .card h3 { font-size: 28px; }
 }
 
-/* ---------- What I do ---------- */
+/* What I do */
 .hm .services { list-style: none; display: grid; justify-content: space-between; }
 .hm .services svg { display: block; width: 24px; height: 24px; color: var(--fg); }
 .hm .services b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.015em; white-space: nowrap; }
@@ -657,7 +641,7 @@
   .hm .services { grid-template-columns: repeat(5, auto); gap: 24px 14px; }
 }
 
-/* ---------- Certifications ---------- */
+/* Certifications */
 .hm .certs { display: grid; overflow: visible; }
 .hm .cert {
   position: relative;
@@ -785,11 +769,9 @@
   .hm .cert em { font-weight: 500; font-size: 14px; bottom: 24px; right: 20px; }
   .hm .cert-2 .cert-mark { width: 290px; height: 290px; }
 }
-/* Cisco's tile keeps its navy in the dark too */
 .hm .logo-cisco svg rect:first-child { fill: #0d2440; }
 
-/* ---------- GitHub ---------- */
-/* Straight on the page, no box: the dots, then one small line */
+/* GitHub */
 .hm .gh-cells {
   display: grid;
   grid-template-columns: repeat(var(--w), 1fr);
@@ -818,7 +800,7 @@
   .hm .gh-badges img { width: 30px; height: 30px; }
 }
 
-/* ---------- Stack ---------- */
+/* Stack */
 .hm .chips { list-style: none; display: flex; flex-wrap: wrap; }
 .hm .chips li {
   display: flex;
@@ -854,7 +836,7 @@
   .hm .chips li { height: 36px; font-size: 14px; }
 }
 
-/* ---------- Experience ---------- */
+/* Experience */
 .hm .exp { list-style: none; display: grid; grid-template-columns: 1fr; gap: 0; }
 .hm .exp li { flex-direction: column; display: grid; position: relative; }
 .hm .exp time { color: var(--t3); grid-column: 2; }
@@ -986,111 +968,39 @@
   .hm .exp li:last-child { padding-bottom: 0; }
 }
 
-/* ---------- Blog ---------- */
-.hm .story-pic {
-  display: block;
-  background: radial-gradient(var(--h1) 1px, transparent 1.4px) 0 0/10px 10px, var(--l2);
-  overflow: hidden;
-  border-radius: 0;
+/* Blog */
+.hm .posts { display: grid; }
+.hm .post { display: grid; transition: opacity 0.3s; }
+.hm .posts:has(.post:hover) .post:not(:hover) { opacity: 0.5; }
+.hm .post .post-pic {
+  width: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--l2);
+  filter: grayscale(1) contrast(1.04);
+  transition: filter 0.4s;
 }
-.hm .story-pic img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
-.hm .paper { background: var(--pa); overflow: hidden; }
-.hm .paper-top { display: grid; align-items: end; border-bottom: 3px solid var(--fg); color: var(--t2); font-size: 13px; }
-.hm .paper-top span:last-child { text-align: right; }
-.hm .paper-top strong { color: var(--fg); display: block; padding-bottom: 8px; letter-spacing: -.06em; }
-.hm .paper-cols { display: grid; margin-top: 3px; border-top: 1px solid var(--fg); }
-.hm .story { display: block; transition: opacity 0.45s; }
-.hm .paper:has(.story:hover) .story:not(:hover) { opacity: 0.38; }
-.hm .story b { display: block; letter-spacing: -.035em; text-wrap: balance; }
-.hm .story i { display: block; color: var(--t3); }
-.hm .story p { color: var(--t2); }
-.hm .story p+p { margin-top: 9px; }
-.hm .lead b { letter-spacing: -.05em; text-align: center; }
-.hm .two-cols p+p { margin-top: 0; text-indent: 1.2em; }
-.hm .col .story+.story { border-top: 1px solid var(--ln); }
-.hm .paper-top h2 { display: block; margin: 0; line-height: 1; }
-.hm .paper-top>a { justify-self: end; color: var(--t2); transition: color 0.2s; }
-.hm .paper-top>a:hover { color: var(--fg); }
-.hm .paper-top>span { text-align: left !important; }
+.hm .post:hover .post-pic { filter: grayscale(1) contrast(1.12); }
+.hm .post-text { display: flex; flex-direction: column; min-width: 0; }
+.hm .post em { font-style: normal; font-size: 12.5px; color: var(--t3); }
+.hm .post b { font-weight: 600; letter-spacing: -.015em; line-height: 1.3; color: var(--fg); text-wrap: balance; }
+.hm .post time { font-size: 12.5px; color: var(--t3); }
 @media (max-width: 767px) {
-  .hm .story-pic { height: 172px; margin-top: 16px; margin-bottom: 0; }
-  .hm .paper {
-    border: 1px solid var(--ln);
-    height: auto;
-    padding: 20px 18px 22px;
-    border-bottom: 1px solid var(--ln);
-    border-radius: 6px;
-    -webkit-mask: none;
-    mask: none;
-  }
-  .hm .paper-top { grid-template-columns: 1fr 1fr; row-gap: 12px; padding-bottom: 14px; }
-  .hm .paper-top strong {
-    font-weight: 600;
-    grid-column: 1/-1;
-    grid-row: 1;
-    text-align: center;
-    white-space: nowrap;
-    line-height: 0.82;
-    font-size: 72px;
-  }
-  .hm .paper-cols { grid-template-columns: 1fr; }
-  .hm .paper-cols>* { padding-top: 24px; }
-  .hm .paper-cols>:first-child { padding: 20px 0; border-bottom: 1px solid var(--ln); }
-  .hm .paper-cols>.lead { border: solid var(--ln); order: -1; border-width: 0 0 1px; padding: 20px 0 20px; }
-  .hm .paper-cols>.col { padding: 20px 0 0; }
-  .hm .story b { font-size: 24px; font-weight: 600; line-height: 1.12; }
-  .hm .story i { font-size: 13.5px; margin: 9px 0 12px; }
-  .hm .story p {
-    font-size: 14.5px;
-    line-height: 1.55;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-indent: 0 !important;
-  }
-  .hm .lead b { font-size: 50px; line-height: 1; }
-  .hm .two-cols { column-gap: 24px; columns: 1; }
-  .hm .col .story+.story { margin-top: 24px; padding-top: 22px; }
-  .hm .lead.story b { font-size: 35px; text-align: left; }
-  .hm .story p:nth-child(n+2) { display: none; }
-  .hm .paper-top h2 { grid-column: 1/-1; grid-row: 1; }
+  .hm .posts { gap: 18px; }
+  .hm .post { grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+  .hm .post .post-pic { aspect-ratio: 1; }
+  .hm .post b { font-size: 16px; margin: 3px 0 4px; }
+  .hm .post+.post { padding-top: 18px; border-top: 1px solid var(--ln); }
 }
 @media (min-width: 768px) {
-  .hm .story-pic { margin-bottom: 0; height: 194px; margin-top: 15px; }
-  .hm .paper {
-    border: 1px solid var(--ln);
-    border-bottom: 0;
-    border-radius: 6px 6px 0 0;
-    -webkit-mask: linear-gradient(#000 80%, transparent);
-    mask: linear-gradient(#000 80%, transparent);
-    padding: 22px 28px 0;
-    height: 600px;
-  }
-  .hm .paper-top { grid-template-columns: 1fr auto 1fr; padding-bottom: 12px; }
-  .hm .paper-top strong { font-weight: 600; line-height: 0.82; font-size: 62px; }
-  .hm .paper-cols { grid-template-columns: 1fr 2.05fr 1fr; }
-  .hm .paper-cols>* { padding-top: 20px; }
-  .hm .paper-cols>:first-child { padding-right: 20px; }
-  .hm .paper-cols>.lead { border: solid var(--ln); border-width: 0 1px; padding: 20px 20px 0; }
-  .hm .paper-cols>.col { padding-left: 20px; }
-  .hm .story b { font-weight: 600; font-size: 18.5px; line-height: 1.13; }
-  .hm .story i { font-size: 12.5px; margin: 7px 0 9px; }
-  .hm .story p { font-size: 12.8px; line-height: 1.5; }
-  .hm .lead b { line-height: 1; font-size: 38px; }
-  .hm .two-cols { columns: 2; column-gap: 18px; }
-  .hm .col .story+.story { margin-top: 18px; padding-top: 18px; }
-  .hm .lead.story b { font-size: 37px; line-height: 1.13; }
-  .hm .paper-cols>:first-child b,
-  .hm .paper-cols>.col b {
-    font-size: 17px;
-  }
-}
-@media (min-width: 900px) {
-  .hm .lead b { font-size: 50px; line-height: 1; }
+  .hm .posts { grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .hm .post { gap: 13px; align-content: start; }
+  .hm .post .post-pic { aspect-ratio: 16/10; }
+  .hm .post b { font-size: 16.5px; margin: 4px 0 6px; }
 }
 
-/* ---------- Recommendations ---------- */
+/* Recommendations */
 .hm blockquote { text-wrap: pretty; }
 .hm .quote { display: grid; align-items: end; grid-template-columns: 1fr; }
 .hm .quote figcaption { font-size: 14.5px; color: var(--t2); }
@@ -1145,7 +1055,7 @@
   .hm .quote figcaption { grid-column: 2; border-top: 1px solid var(--ln); padding-top: 18px; margin-top: 4px; }
 }
 
-/* ---------- Footer ---------- */
+/* Footer */
 .hm footer {
   align-items: center;
   justify-content: space-between;
@@ -1205,7 +1115,7 @@
   mask: radial-gradient(70% 90% at 50% 100%, #000, transparent);
 }
 
-/* ---------- Narrow phones: the email button and the three links stay on one line ---------- */
+/* Narrow phones */
 .hm .btn { white-space: nowrap; flex: none; }
 @media (max-width: 767px) {
   .hm .wide-only { display: none; }
@@ -1219,12 +1129,12 @@
   .hm .text-links { gap: 13px; font-size: 14px; }
 }
 
-/* ---------- Top bar on a section page ---------- */
+/* Top bar on a section page */
 .hm .brand { display: flex; align-items: center; gap: 8px; }
 .hm .brand svg { width: 17px; height: 17px; color: var(--t2); transition: transform 0.6s var(--sp); }
 .hm .brand:hover svg { transform: translateX(-3px); }
 
-/* ---------- Section pages: the frame around their content ---------- */
+/* Section pages */
 .section-page {
   position: fixed;
   inset: 60px 0 0;
@@ -1234,9 +1144,7 @@
   overflow: hidden;
   background: var(--bg);
 }
-/* Certifications: in the page itself, which scrolls */
 .section-page.in-page { position: relative; inset: auto; z-index: 10; display: block; flex: 1; min-width: 0; overflow: clip; }
-/* The same column on every page, as wide as the home page's and the top bar's */
 .page-column { width: 100%; max-width: 860px; margin-inline: auto; }
 .page-dots { opacity: 0.6; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .page-dots::after {
@@ -1256,7 +1164,6 @@
 @media (min-width: 768px) {
   .section-page { top: 64px; }
 }
-/* Small phones: a tighter bar, so it never runs past the screen */
 @media (max-width: 420px) {
   .hm header { gap: 10px; }
   .hm .tools button { width: 31px; }

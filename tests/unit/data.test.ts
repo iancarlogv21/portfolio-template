@@ -106,15 +106,14 @@ describe("data/blogs.ts", () => {
     expect(times).toEqual([...times].sort((a, b) => b - a));
   });
 
-  test("each has a text, a picture and one to three topics; at most one leads", () => {
+  test("each has a text and one to three topics, and a picture or none", () => {
     for (const b of blogs) {
       expect(b.title && b.snippet && b.content.trim(), b.slug).toBeTruthy();
       expect(b.topics.length, b.slug).toBeGreaterThan(0);
       expect(b.topics.length, b.slug).toBeLessThanOrEqual(3);
-      expect(b.image.startsWith("/") || isLink(b.image), b.slug).toBe(true);
+      expect(b.image === "" || b.image.startsWith("/") || isLink(b.image), b.slug).toBe(true);
     }
-    expect(missing(blogs.map((b) => b.image)), "not in /public").toEqual([]);
-    expect(blogs.filter((b) => b.lead).length).toBeLessThanOrEqual(1);
+    expect(missing(blogs.map((b) => b.image).filter(Boolean)), "not in /public").toEqual([]);
   });
 });
 
