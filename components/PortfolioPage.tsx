@@ -1,7 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// components/PortfolioPage.tsx
-// The whole portfolio. The home page and the section pages (/projects, /stack, ...) all render it;
-// a section page just starts with that section's panel open.
 "use client";
 
 import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
@@ -11,24 +8,20 @@ import HomePage from "@/components/home/HomePage";
 import { homeFont } from "@/components/home/font";
 import { site, siteTitle } from "@/data/site";
 
-/* Full-Screen Modals with Dynamic Imports */
 import ExperienceModal from "@/components/ExperienceModal";
 import dynamic from "next/dynamic";
 
 const CertificationsModal = dynamic(() => import("@/components/CertificationsModal"), { ssr: false });
 const AllProjectsModal = dynamic(() => import("@/components/AllProjectsModal"), { ssr: false });
-// Loaded only when needed, so the first visit downloads less JavaScript
 const BlogsModal = dynamic(() => import("@/components/BlogsModal"), { ssr: false });
 const RecommendationsModal = dynamic(() => import("@/components/RecommendationsModal"), { ssr: false });
 const TechStackModal = dynamic(() => import("@/components/TechStackModal"), { ssr: false });
 const AskAI = dynamic(() => import("@/components/AskAI"), { ssr: false });
 
-
 import { playHover, playPress, playRelease, playSound, playToggle, preloadSounds, type ReleaseKind } from "@/utils/sound";
 import { startScrollCalm } from "@/utils/scrollCalm";
 import { turnPage, useStable } from "@/utils/turnPage";
 
-/* Safe Component Casts to completely bypass external prop type restrictions */
 const SafeAllProjectsModal = AllProjectsModal as any;
 const SafeCertificationsModal = CertificationsModal as any;
 const SafeBlogsModal = BlogsModal as any;
@@ -36,7 +29,6 @@ const SafeExperienceModal = ExperienceModal as any;
 const SafeRecommendationsModal = RecommendationsModal as any;
 const SafeTechStackModal = TechStackModal as any;
 
-/** The address each full-screen panel lives at, so it can be found in search and shared. */
 export const SECTION_PATHS = {
   projects: "/projects",
   experience: "/experience",
@@ -49,13 +41,10 @@ export type PanelSection = keyof typeof SECTION_PATHS;
 
 export default function PortfolioPage({ initialSection }: { initialSection?: PanelSection } = {}) {
   
-  // The light/dark theme lives in the top bar (utils/useThemeSwitch.ts), the only place that shows it
   const [isCertModalOpen, setIsCertModalOpen] = useState(initialSection === "certifications");
   const [isAllProjectsOpen, setIsAllProjectsOpen] = useState(initialSection === "projects");
   const [projectModalTab, setProjectModalTab] = useState<string>("all");
-  // "Details" on the home page opens the Projects page on that project
   const [projectId, setProjectId] = useState<string | null>(null);
-  // ...and a blog post on the home page opens the Blog page on that post
   const [postSlug, setPostSlug] = useState<string | null>(null);
   const [isTechModalOpen, setIsTechModalOpen] = useState(initialSection === "tech-stack");
   
@@ -72,15 +61,9 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     isExpModalOpen || 
     isRecModalOpen;
 
-  // Opened straight on a full page (/stack, /projects...), the home page isn't built until it is
-  // first shown: building the whole home page hidden underneath doubled the start-up work and kept a
-  // phone busy for a second or more before the page could be used. Once built, it stays.
   const [homeBuilt, setHomeBuilt] = useState(!initialSection);
   if (!homeBuilt && !isAnyModalOpen) setHomeBuilt(true);
 
-  // The Certifications page scrolls the browser page itself (no scroll box of its own), so while
-  // it is open the home page is taken out of the layout. Remember where the home page was
-  // scrolled to, start Certifications at the top, and put the home page back where it was.
   const homeScroll = useRef(0);
   const anyOpen = useRef(isAnyModalOpen);
   useEffect(() => {
@@ -97,8 +80,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     else if (wasOpen && !isAnyModalOpen) window.scrollTo(0, homeScroll.current);
   }, [isAnyModalOpen, isCertModalOpen]);
 
-  // Keep the address bar in step with the open panel (/projects, /stack, ...; "/" when none is open),
-  // so a panel can be shared or bookmarked. Replaces the entry, so Back still leaves the site as before.
   const openPage: PanelSection | null = isAllProjectsOpen
     ? "projects"
     : isExpModalOpen
@@ -117,15 +98,11 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     if (window.location.pathname !== openPath) window.history.replaceState(null, "", openPath + window.location.hash);
   }, [openPath]);
 
-  // Smooth scrolling: no hover effects mid-scroll
   useEffect(() => startScrollCalm(), []);
 
-  // Lock the page behind a full page that scrolls in its own box. Not for Certifications: there
-  // the browser page itself is what scrolls.
   const lockPage = isAnyModalOpen && !isCertModalOpen;
   useEffect(() => {
     if (lockPage) {
-      // The top bar leaves the space of the scrollbar that goes away, so it doesn't jump sideways
       const bar = window.innerWidth - document.documentElement.clientWidth;
       document.documentElement.style.setProperty("--scrollbar", `${bar}px`);
       document.body.style.overflow = "hidden";
@@ -139,9 +116,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     };
   }, [lockPage]);
 
-  // Click sounds for interactive elements. Mouse: "press" on the way down and "release"
-  // on the way up, like a real button. Touch/keyboard: both together on click, so
-  // scrolling with a finger stays silent.
   useEffect(() => {
     preloadSounds();
 
@@ -149,13 +123,10 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     const isClickable = (target: EventTarget | null) => {
       const node = target as Node | null;
       const element = node?.nodeType === 3 ? node.parentElement : (node as Element | null);
-      // The sound on/off button plays its own chime
       if (element?.closest?.("[data-sound-silent]")) return false;
       return Boolean(element?.closest?.(CLICKABLE));
     };
 
-    // The light/dark buttons play "toggle" on click instead of
-    // press/release; a close button's release is a "droplet", one that opens a panel a "bloom".
     const elementOf = (target: EventTarget | null) => {
       const node = target as Node | null;
       return node?.nodeType === 3 ? node.parentElement : (node as Element | null);
@@ -184,8 +155,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
       pressed = null;
       playRelease(kind);
     };
-    // Looked up before the page reacts: a tapped project card moves to the front first, and by the
-    // time the click gets here it no longer counts as a button
     let tapped = false;
     const onClickStart = (e: MouseEvent) => {
       tapped = isClickable(e.target);
@@ -196,11 +165,8 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
       if (tapped) playSound("click");
     };
 
-    // Hover tick: once per button or link as the mouse enters it (never on phones)
     const HOVERABLE = 'button:not(:disabled), a[href], [role="button"], [role="tab"], summary';
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    // Only when the mouse itself moved: while scrolling, buttons slide under a still pointer and
-    // would each fire a tick (noisy, and extra work on every frame of the scroll).
     let lastMove = 0;
     let lastScroll = 0;
     const onPointerMove = () => {
@@ -226,7 +192,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     document.addEventListener("click", onClick);
     document.addEventListener("pointerover", onPointerOver);
     document.addEventListener("pointermove", onPointerMove, { passive: true });
-    // capture: also hears scrolling inside panels (Stack, Projects…), not just the page
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
@@ -239,7 +204,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     };
   }, []);
 
-  // Tab title follows the open panel, worded like each page's own title (Google can read titles set here)
   useEffect(() => {
     const SITE = site.name;
     let sectionTitle: string = siteTitle;
@@ -251,7 +215,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     else if (isCertModalOpen) sectionTitle = `Certifications — ${SITE}`;
     else if (isRecModalOpen) sectionTitle = `Recommendations — ${SITE}`;
 
-    // On a quick first click, Next.js can still put the address's own title back after this: set it again
     const setTitle = () => {
       if (document.title !== sectionTitle) document.title = sectionTitle;
     };
@@ -265,7 +228,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
 
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
-      // Some phones already slide the page on their own Back gesture: no second effect on top
       const slid = (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition;
       if (slid) handleCloseAllModals();
       else turnPage(handleCloseAllModals);
@@ -329,7 +291,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
       return;
     }
     if (sectionId === "github" || sectionId === "gallery") {
-      // The home page may be built only now (first visit from a full page): try again next frame
       const go = (tries: number) => {
         const element = document.getElementById(sectionId);
         if (element) element.scrollIntoView({ behavior: "smooth" });
@@ -350,7 +311,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     setIsBlogModalOpen(true);
   };
 
-  // Every change of page goes through the same soft cross-fade (utils/turnPage.ts)
   const navigate = useStable((section: string) => {
     if (section === "about" && !isAnyModalOpen) handleNavigate(section); // already home: just scroll up
     else turnPage(() => handleNavigate(section));
@@ -362,14 +322,10 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
     <CommunityProvider>
     <div suppressHydrationWarning className="min-h-[calc(100vh/var(--zoom))] bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans flex flex-col relative w-full">
       
-      {/* One top bar for every page, so light/dark, sound and the chat stay put between them */}
       <div className={`top-bar hm ${homeFont.variable} sticky top-0 z-[99998]`}>
         <HomeHeader page={openPage} onNavigate={navigate} />
       </div>
 
-      {/* Main Content Area. Under a full-screen page the browser skips it entirely (no style, layout,
-          paint or animations), so it can't slow the page on top. It keeps its last size, so the
-          home page's scroll position is still there when the page on top closes. */}
       <div className={`home-content hm ${homeFont.variable} relative z-10 min-h-[calc(100vh/var(--zoom))] w-full min-w-0 flex-1 overflow-x-clip ${isCertModalOpen ? "hidden" : isAnyModalOpen ? "home-covered" : ""}`}>
         {homeBuilt && <HomePage onNavigate={navigate} onOpenProject={showProject} onOpenPost={showPost} />}
       </div>
@@ -409,7 +365,6 @@ export default function PortfolioPage({ initialSection }: { initialSection?: Pan
         onClose={handleCloseAllModals} 
       />
 
-      {/* Floating "Ask AI" assistant: shown once it is set up (NEXT_PUBLIC_ASK_AI=on and GEMINI_API_KEY, see README) */}
       {process.env.NEXT_PUBLIC_ASK_AI === "on" && <AskAI />}
 
     </div>

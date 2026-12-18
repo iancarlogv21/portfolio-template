@@ -1,4 +1,3 @@
-// components/home/ProjectFan.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -8,17 +7,14 @@ import { Leaf, onPlainClick } from "./parts";
 import { pageZoom } from "@/utils/pageZoom";
 import { playSound } from "@/utils/sound";
 
-// Every project with a `card` in data/projects.ts, in that order
 const CARDS = portfolioItems.flatMap((item) => (item.card ? [{ item, card: item.card }] : []));
 const N = CARDS.length;
 
-/** How far a card is from the front one: -1, 0 or 1; 2 and -2 are out of sight (the list goes around). */
 const place = (i: number, front: number) => {
   const d = (i - front + N) % N;
   return Math.max(-2, Math.min(2, d > N / 2 ? d - N : d));
 };
 
-/** The project's icon, or its first letter when it has none. */
 function ProjectIcon({ item }: { item: ProjectItem }) {
   return item.icon ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -30,20 +26,17 @@ function ProjectIcon({ item }: { item: ProjectItem }) {
   );
 }
 
-/** Project cards held like a hand of cards: click a side card, drag, swipe or use the arrow keys. */
 export default function ProjectFan({ onOpenProject }: { onOpenProject: (id: string) => void }) {
   const [front, setFront] = useState(0);
   const fan = useRef<HTMLDivElement>(null);
   const step = (by: number) => setFront((f) => (f + by + N) % N);
 
-  // Dragging moves the front card straight from the pointer, without React in between
   useEffect(() => {
     const el = fan.current;
     if (!el) return;
     let startX: number | null = null;
     let dx = 0;
     let moved = false;
-    // The front card and its resting place, read once per drag
     let card: HTMLElement | null = null;
     let rest = "";
 
@@ -65,7 +58,6 @@ export default function ProjectFan({ onOpenProject }: { onOpenProject: (id: stri
         }
         el.classList.add("drag");
       }
-      // Straight on the card: a variable on the fan made the browser restyle all the cards per move
       if (moved && card) {
         const d = Math.max(-170, Math.min(170, dx));
         card.style.transform = `translateX(${d}px) ${rest} rotate(${d * 0.03}deg)`;
@@ -87,7 +79,6 @@ export default function ProjectFan({ onOpenProject }: { onOpenProject: (id: stri
     };
     const up = () => letGo(true);
     const cancel = () => letGo(false);
-    // The end of a drag is not a click on a link or a side card
     const click = (e: MouseEvent) => {
       if (!moved) return;
       e.preventDefault();

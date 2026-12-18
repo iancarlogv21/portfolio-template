@@ -1,4 +1,3 @@
-// components/TechStackModal.tsx
 "use client";
 
 import React, { useMemo, useState } from "react";
@@ -34,13 +33,9 @@ export default function TechStackModal({
     <div className="section-page">
       <PageBackdrop />
 
-      {/* Mobile Global Header inside Modal */}
-
-      {/* Own scroll area: overscroll stays inside, so the page behind never moves */}
       <div data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain px-6 pb-24 pt-8 md:pt-12">
         <div className="page-column space-y-8">
 
-          {/* Header */}
           <div className="flex flex-col gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-end sm:justify-between dark:border-zinc-800">
             <div>
               <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider dark:text-zinc-400">
@@ -51,8 +46,6 @@ export default function TechStackModal({
 
           </div>
 
-          {/* Category filter chips */}
-          {/* Phones: one row you can swipe; wider screens: chips wrap onto a second line so none is cut off */}
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible [&::-webkit-scrollbar]:hidden">
             {chips.map((chip) => {
               const isActive = active === chip.name;
@@ -85,7 +78,6 @@ export default function TechStackModal({
             })}
           </div>
 
-          {/* Categories: plain elements (no per-card animation or blur); sections off screen skip rendering */}
           <div key={active} className="stack-fade space-y-10">
             {visible.map((cat) => (
               <div key={cat.name} className="stack-cat space-y-3">
@@ -105,13 +97,10 @@ export default function TechStackModal({
                       onClick={() => playSound("click")}
                       className="group relative flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 text-left shadow-sm transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-zinc-400 active:scale-95 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
                     >
-                      {/* Shadow drawn once and only faded in (opacity runs on the GPU; an animated
-                          box-shadow would repaint on every frame) */}
                       <span
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 rounded-xl opacity-0 shadow-[0_10px_26px_-14px_rgba(0,0,0,0.35)] transition-opacity duration-300 group-hover:opacity-100 dark:shadow-[0_10px_26px_-14px_rgba(0,0,0,0.9)]"
                       />
-                      {/* Black and white logos: plain fills, no brand colors or filters */}
                       <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-800 ring-1 ring-zinc-200 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 dark:bg-zinc-800 dark:text-zinc-200 dark:ring-zinc-700">
                         <TechIcon item={item} mono className="h-[18px] w-[18px]" />
                       </span>

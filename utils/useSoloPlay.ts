@@ -1,14 +1,7 @@
-// utils/useSoloPlay.ts
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 import { isScrolling } from "@/utils/scrollCalm";
-
-/**
- * Only one preview per group animates at a time: the one under the mouse,
- * otherwise the visible, uncovered one closest to the middle of the screen.
- * Everything else holds still, so pages with many previews stay smooth and calm.
- */
 
 const groups = new Map<Element, string>();
 const visible = new Set<Element>();
@@ -17,7 +10,6 @@ let winners = new Set<Element>();
 const listeners = new Set<() => void>();
 let frame = 0;
 
-/** Not hidden behind a page or panel on top (e.g. the home page behind Projects). */
 function onTop(el: Element, r: DOMRect) {
   const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1);
   const y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
@@ -27,9 +19,6 @@ function onTop(el: Element, r: DOMRect) {
 
 function pick() {
   frame = 0;
-  // Mid-scroll a shield covers the page (scrollCalm.ts) and the hit test below can't see past it:
-  // choose once the scroll stops. Same for the light/dark sweep, which covers the page too: every
-  // preview looked hidden, stopped and went back to its top in the middle of the sweep.
   if (isScrolling() || document.documentElement.classList.contains("theme-switching")) return schedule();
   const mid = window.innerHeight / 2;
   const best = new Map<string, { el: Element; d: number }>();
@@ -49,8 +38,6 @@ function pick() {
   }
 }
 
-// At most every 120ms (not every frame): measuring each preview forces a layout and a hit test,
-// which on every scroll frame made the home page stutter. Which preview plays needs no more precision.
 function schedule() {
   if (!frame) frame = window.setTimeout(() => requestAnimationFrame(pick), 120);
 }
@@ -71,20 +58,15 @@ function getObserver() {
       },
       { threshold: [0, 0.35] }
     );
-    // Any scroll container (the project pages scroll inside a panel), but only one that holds a
-    // preview: scrolling a page without previews (e.g. Certifications) must not re-measure them
     window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.addEventListener("resize", schedule, { passive: true });
-    // Pages and panels opening or closing change what is on top
     setInterval(schedule, 1500);
   }
   return observer;
 }
 
-/** Scrolling layers inside previews (phone pages, tall gallery slides). Browser-page previews finish their own loop instead. */
 const SCROLLERS = ".phone-scroll, .gallery-pan";
 
-/** Stop a scrolling layer by gliding it back to the top, instead of freezing mid-page. */
 const pendingResume = new WeakMap<HTMLElement, number>();
 
 export function glideHome(t: HTMLElement) {
@@ -99,11 +81,6 @@ export function glideHome(t: HTMLElement) {
   t.style.transform = "translateY(0)";
 }
 
-/** Hand a layer back to its CSS animation, which starts again from the top.
- *  The glide home (a transform transition) is taken off first, and the animation starts a frame
- *  later: started while the transition was still on the element, Chrome could not give the animation
- *  to the GPU ("incompatible animations") and ran it on the main thread for as long as it played,
- *  restyling the whole page every frame (most of the home page's work while idle). */
 export function resumeScroll(t: HTMLElement) {
   t.style.transition = "none";
   t.style.transform = "";
@@ -123,10 +100,6 @@ function subscribe(l: () => void) {
   return () => listeners.delete(l);
 }
 
-/**
- * True while this element is the one preview allowed to animate in its group.
- * Previews in different groups (e.g. the home apps showcase) can play side by side.
- */
 export function useSoloPlay(ref: RefObject<Element | null>, group = "default") {
   const [el, setEl] = useState<Element | null>(null);
 
@@ -164,7 +137,6 @@ export function useSoloPlay(ref: RefObject<Element | null>, group = "default") {
     () => false
   );
 
-  // When another preview takes over, this one finishes by gliding back to the top
   useEffect(() => {
     if (!el) return;
     el.querySelectorAll<HTMLElement>(SCROLLERS).forEach((t) => (playing ? resumeScroll(t) : glideHome(t)));

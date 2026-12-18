@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* Kill iOS Tap Highlight Delay */
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -26,8 +25,6 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Theme switch: one circle grows from the toggle (utils/useThemeSwitch.ts). The default cross-fade is
-   turned off so only the circle animates; the old page simply sits underneath. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -42,7 +39,6 @@ body {
   z-index: 9999;
 }
 
-/* Changing page (utils/turnPage.ts): the old page fades out under the new one, and the top bar stays put */
 ::view-transition {
   pointer-events: none;
 }
@@ -75,10 +71,6 @@ html.page-turn::view-transition-new(top-bar) {
   }
 }
 
-/* While the circle sweeps, skip every element's own color transition and hold its animations
-   still, so both themes line up along the circle's edge. (Finishing the transitions from
-   JavaScript was slower; pausing CSS animations from JavaScript would stop them obeying the
-   pauses below for scrolling and covered pages.) */
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
@@ -86,14 +78,10 @@ html.theme-switching *::after {
   animation-play-state: paused !important;
 }
 
-/* Off-screen blocks sit out the theme switch (utils/useThemeSwitch.ts sets their exact size, so nothing moves) */
 .theme-skip {
   content-visibility: hidden !important;
 }
 
-/* Home content under a full-screen page: skipped entirely by the browser (style, layout, paint,
-   animations). "auto" keeps the size it had when last shown, so the page height (and the scroll
-   position) stays the same while it is skipped. */
 .home-content {
   contain-intrinsic-size: auto none;
 }
@@ -102,45 +90,34 @@ html.theme-switching *::after {
   content-visibility: hidden;
 }
 
-/* Endless decorations hold still while off screen or, the heavier ones, mid-scroll (utils/scrollCalm.ts) */
 [data-rest],
 [data-rest]::before,
 [data-rest] * {
   animation-play-state: paused !important;
 }
 
-/* ---------- Project screenshot scroll preview ---------- */
-/* The screenshot glides down to its bottom on hover (or when in view on touch devices). */
+/* Project screenshot scroll preview */
 .preview-img {
   transform: translateY(0);
   transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform;
 }
 
-/* Hover (previews that aren't auto-playing) */
 .preview-host:hover .preview-frame:not([data-auto="true"]) .preview-img {
   transform: translateY(var(--scroll, 0px));
   transition-duration: var(--dur, 4s);
   transition-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
-/* Auto-preview: scroll down to the bottom, pause, back up, repeat. The keyframes (with the
-   distance written in) come from utils/panKeyframes.tsx, named in --pan. */
-
 .preview-frame[data-auto="true"] .preview-img {
   animation: var(--pan, none) calc(var(--dur, 4s) * 2.2) cubic-bezier(0.45, 0, 0.55, 1) 0.4s infinite;
 }
 
-/* Note: the slow auto-preview intentionally keeps running even when the OS asks
-   for reduced motion (e.g. Windows "Animation effects" off), so project previews
-   work on every device. */
-
-/* ---------- Module slideshow (project preview) ---------- */
+/* Module slideshow */
 .gallery-frame {
   container-type: size;
 }
 
-/* Slide timer: scales across instead of growing its width, so it never triggers a layout */
 @keyframes seg-fill {
   from {
     scale: 0 1;
@@ -170,7 +147,6 @@ html.theme-switching *::after {
   animation: gallery-zoom var(--slide-dur, 5s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Tall slide: hold at the top, scroll to the bottom, then back up before the next slide */
 @keyframes gallery-pan {
   0%,
   8% {
@@ -195,9 +171,6 @@ html.theme-switching *::after {
   animation-play-state: paused;
 }
 
-/* Phone preview: the mobile screenshot glides up and pauses at each section. Its keyframes, with
-   the image's own distance written in, come from utils/panKeyframes.tsx and are named in --ps
-   (a variable inside keyframes kept Chrome from running them on the GPU). */
 .phone-scroll {
   animation: var(--ps, none) 34s infinite;
   will-change: transform;
@@ -207,8 +180,7 @@ html.theme-switching *::after {
   animation-play-state: paused;
 }
 
-
-/* ---------- Community chat: live map (components/PresenceMap.tsx) ---------- */
+/* Community chat */
 .pmap-reveal {
   animation: pmap-reveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -248,7 +220,6 @@ html.theme-switching *::after {
   .pmap-pulse { opacity: 0; }
 }
 
-/* Photos are view-only: no iOS/Android long-press menu, no dragging, no selecting */
 img,
 video,
 .protected-media {
@@ -257,7 +228,6 @@ video,
   user-select: none;
 }
 
-/* Tech logos on the project details page: a slow, gentle float */
 @keyframes tech-float {
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -4px; }
@@ -269,7 +239,6 @@ video,
   .tech-float { animation: none; }
 }
 
-/* List items fade up once when the Projects page opens */
 @keyframes rise-in {
   from { opacity: 0; translate: 0 10px; }
   to { opacity: 1; translate: 0 0; }
@@ -281,7 +250,6 @@ video,
   .rise-in { animation: none; }
 }
 
-/* "Built with" orbit on the project details page: the ring turns slowly, the logos stay upright */
 @keyframes orbit-spin {
   to { rotate: 360deg; }
 }
@@ -299,7 +267,6 @@ video,
   .orbit-spin, .orbit-counter { animation: none; }
 }
 
-/* App-like touch: no double-tap zoom, no font boosting on rotate, no sideways scroll */
 html {
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
@@ -310,15 +277,12 @@ body {
   overflow-x: clip;
 }
 
-/* ---------- Stack page ---------- */
-/* Sections below the fold are not drawn until they come near the screen;
-   'auto' remembers their real height so the scrollbar never jumps. */
+/* Stack page */
 .stack-cat {
   content-visibility: auto;
   contain-intrinsic-size: auto 260px;
 }
 
-/* Quick fade when a category chip is picked (opacity and transform only) */
 @keyframes stack-fade {
   from {
     opacity: 0;
@@ -338,10 +302,7 @@ body {
   }
 }
 
-/* ---------- Certification cards (scattered, lifted on hover) ---------- */
-/* One transform per card: static tilt at rest, straight and lifted when the mouse moves onto it
-   (data-lift, set by the page: never by a card sliding under a still mouse while scrolling). Only transform
-   animates, so the GPU does it without repainting the card. */
+/* Certification cards */
 .cert-card {
   transform: translate(var(--dx, 0px), var(--dy)) rotate(var(--tilt));
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -355,11 +316,7 @@ body {
   transform: translateY(-6px) rotate(0deg) scale(1.03);
 }
 
-/* Entrance: each card drops in once, one after another (opacity and transform only) */
 .cert-in {
-  /* backwards (not both): once done, a card is part of the page again instead of its own GPU layer.
-     Twelve held layers each had to be drawn again in the new colors before the theme circle could
-     start (about 190ms on the first switch), and scrolling measured smoother without them too. */
   animation: cert-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
@@ -368,7 +325,6 @@ body {
   to { opacity: 1; transform: none; }
 }
 
-/* Light sweep on hover */
 .cert-shine {
   background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.75) 50%, transparent 80%);
   transform: translateX(-120%) skewX(-12deg);
@@ -389,16 +345,13 @@ body {
   .cert-card, .cert-shine { transition: none; }
 }
 
-/* While a demo video is open (DemoPlayer), the page behind it holds still: its looping CSS animations
-   (scrolling screenshots, mascots, seals...) pause, so the browser only has the video to draw */
 html[data-demo-open] body *,
 html[data-demo-open] body *::before,
 html[data-demo-open] body *::after {
   animation-play-state: paused !important;
 }
 
-/* ---------- Experience timeline ---------- */
-/* The line fills as the list passes a point 70% down the screen (components/ExperienceModal.tsx) */
+/* Experience timeline */
 @supports (animation-timeline: view()) {
   .exp-list {
     view-timeline: --exp-list block;
@@ -414,8 +367,7 @@ html[data-demo-open] body *::after {
   to { transform: scaleY(1); }
 }
 
-/* Computers show the site smaller, like a browser zoomed out to 80%: more fits on the first screen.
-   Very wide screens shrink it less. Phones and tablets keep their size. */
+/* Page scale on computers: 0.8 draws everything at 80% */
 :root { --zoom: 1; }
 @media (min-width: 1200px) and (pointer: fine) {
   :root { --zoom: 0.8; }

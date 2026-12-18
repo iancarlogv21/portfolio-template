@@ -1,7 +1,3 @@
-// app/api/chat/route.ts
-// Streams answers from Gemini, grounded in data/assistant-context.ts.
-// The API key stays on the server (GEMINI_API_KEY in .env.local / Vercel env).
-
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { SYSTEM_PROMPT } from "@/data/assistant-context";
 import { aiModerationMessage, moderate } from "@/lib/moderation";
@@ -9,9 +5,8 @@ import { MAX_HISTORY_CHARS, MAX_QUESTIONS, MAX_QUESTION_CHARS } from "@/lib/ai-l
 
 export const runtime = "nodejs";
 
-// Tried in order; falls through when a model is overloaded or unavailable.
+// Tried in order when one is busy.
 const MODELS = [
-  // Flash-Lite answers in ~1s and is plenty for short, grounded answers.
   process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
   "gemini-3.8-flash",
@@ -20,7 +15,6 @@ const MAX_MESSAGES = 8; // recent messages kept as context (older ones are dropp
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-// Best-effort in-memory rate limit (per server instance): 20 requests / 10 min per IP.
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 20;
 const hits = new Map<string, number[]>();
@@ -87,8 +81,6 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
-  // One chat holds a limited number of questions, and the history sent along stays small,
-  // so a single visitor can't run up the bill with endless or padded conversations
   if (messages.filter((m) => m.role === "user").length > MAX_QUESTIONS) {
     return Response.json(
       { error: "This chat is full. Start a new chat to keep asking." },
@@ -103,7 +95,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Swearing, slurs, sexual words and contact details are refused (the page checks first; this is the real check)
   for (const m of messages) {
     if (m.role !== "user") continue;
     const verdict = moderate(m.content);
@@ -127,11 +118,8 @@ export async function POST(request: Request) {
         config: {
           systemInstruction: SYSTEM_PROMPT,
           temperature: 0.3,
-          // Answers are 2–5 sentences; this caps runaway replies
           maxOutputTokens: 400,
-          // Short, grounded answers don't need hidden "thinking" tokens
           thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
-          // Fail fast so the next model can take over
           httpOptions: { timeout: 10000, retryOptions: { attempts: 1 } },
         },
       });

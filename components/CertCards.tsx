@@ -1,13 +1,10 @@
-// components/CertCards.tsx
 "use client";
 
 import type { CSSProperties } from "react";
 import type { CertLogo, Certification } from "@/data/certifications";
 
-/** Issuer logo in its original colors (sits on a white tile in both themes). */
 export function Logo({ type }: { type: CertLogo }) {
   if (type === "generic") {
-    // A plain seal for any issuer without its own logo here
     return (
       <svg viewBox="0 0 24 24" aria-label="Certificate" className="h-full w-full text-zinc-900 dark:text-zinc-100">
         <circle cx="12" cy="9.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -27,8 +24,6 @@ export function Logo({ type }: { type: CertLogo }) {
     );
   }
   if (type === "cisco") {
-    // Cisco's tile: white bridge bars and wordmark on navy. The wordmark is as big as the tile allows
-    // (at 6.4 it was about 5px tall on the 32px tile: unreadable). A still drawing: no cost to scroll.
     const bars = [1.6, 2.8, 4.4, 2.8, 1.6, 2.8, 4.4, 2.8, 1.6];
     return (
       <svg viewBox="0 0 40 40" aria-label="Cisco" className="h-full w-full">
@@ -43,7 +38,6 @@ export function Logo({ type }: { type: CertLogo }) {
     );
   }
   if (type === "simplilearn") {
-    // Simplilearn's mark: two orange strokes (one under a dot) and a blue one, as on its seal
     return (
       <svg viewBox="0 0 24 24" aria-label="Simplilearn" className="h-full w-full">
         <rect x="4.4" y="4" width="3.2" height="11" rx="1.6" fill="#F7941D" />
@@ -59,8 +53,6 @@ export function Logo({ type }: { type: CertLogo }) {
   );
 }
 
-// The bracket around "Verify": three leaves along a curve, ‹ . Light grey at
-// rest; dark when the card is hovered. 14px tall, so it stays small on phones too.
 const LEAF = "M0 -4C2.1 -2.6 2.1 2.6 0 4C-2.1 2.6 -2.1 -2.6 0 -4Z";
 const LEAF_MID = "M0 -4.3C2.3 -2.8 2.3 2.8 0 4.3C-2.3 2.8 -2.3 -2.8 0 -4.3Z";
 
@@ -78,10 +70,6 @@ function Bracket({ right = false }: { right?: boolean }) {
   );
 }
 
-// Cards scattered like papers on a desk: each has its own small tilt and up-down offset and
-// overlaps its neighbours a little. Hover straightens, lifts and enlarges one card.
-// Smooth by design: the tilt is one static transform (painted once), hover animates only
-// transform and opacity (GPU), and the entrance is a one-time CSS animation.
 const TILTS = [-3.4, 2.6, -1.8, 3.8, -2.9, 1.6, -4.2, 3.1, -2.2, 4, -3.6, 1.9];
 const DY = [7, -6, 4, -8, 2, 8, -5, 5, -7, 3, 6, -3];
 const DX = [-4, 3, -2, 5, -5, 2, 4, -3, 3, -4, 1, -2];
@@ -99,18 +87,13 @@ export function CertCard({ cert, index = 0 }: { cert: Certification; index?: num
       className="cert-card group relative -mx-2 -my-2 flex flex-col rounded-2xl text-zinc-900 outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-zinc-400 hover:z-20 dark:text-zinc-100"
     >
       <span className="cert-in relative flex flex-1 flex-col">
-        {/* Lifted shadow, drawn once and faded in on hover */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 shadow-[0_24px_40px_-16px_rgba(0,0,0,0.3),0_8px_16px_-8px_rgba(0,0,0,0.12)] transition-opacity duration-300 group-data-[lift]:opacity-100 dark:shadow-[0_24px_40px_-16px_rgba(0,0,0,0.95)]"
         />
-        {/* Outer frame (first line) */}
         <span className="relative flex flex-1 flex-col rounded-2xl border border-zinc-200/80 bg-zinc-50 p-[5px] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.14),0_1px_2px_rgba(0,0,0,0.04)] dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_6px_16px_-8px_rgba(0,0,0,0.8)]">
-          {/* The card itself (second line) */}
           <span className="relative flex min-h-[134px] flex-1 flex-col items-center overflow-hidden rounded-[11px] border border-zinc-200 bg-gradient-to-b from-white to-zinc-50 px-3 pb-2.5 pt-3 text-center sm:px-4 dark:border-zinc-700/80 dark:from-zinc-900 dark:to-zinc-900">
-            {/* A soft light that sweeps across on hover (moves with transform only) */}
             <span aria-hidden="true" className="cert-shine pointer-events-none absolute inset-y-0 left-0 w-2/3" />
-            {/* Logo, title and issuer, centered in the space above Verify */}
             <span className="relative flex flex-1 flex-col items-center justify-center">
               <span
                 aria-hidden="true"
@@ -121,10 +104,8 @@ export function CertCard({ cert, index = 0 }: { cert: Certification; index?: num
                 <Logo type={cert.logo} />
               </span>
               <span className="mt-2.5 max-w-full shrink-0 text-balance wrap-break-word text-[12px] font-semibold leading-[1.3]">{cert.title}</span>
-              {/* Issuer on two lines (e.g. Cisco / Python Institute): cleaner than one long line */}
               <span className="mt-1 flex max-w-full flex-col items-center font-mono text-[8.5px] uppercase leading-[1.6] tracking-[0.14em] text-zinc-400 dark:text-zinc-400">
                 {cert.short.split(" · ").map((part) => (
-                  // Stays on one line when it fits; on narrow phones it wraps instead of being cut off
                   <span key={part} className="max-w-full text-balance wrap-break-word">
                     {part}
                   </span>

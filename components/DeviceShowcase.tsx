@@ -1,4 +1,3 @@
-// components/DeviceShowcase.tsx
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -8,16 +7,13 @@ import { phoneScroll } from "@/utils/panKeyframes";
 import DemoPlayer from "./DemoPlayer";
 import { useMediaQuery } from "./ProjectCards";
 
-// Desktop window screen shape and iPhone screen shape (CSS pixels)
 const DESKTOP_RATIO = 10 / 16;
 const PHONE_RATIO = 852 / 393;
 
-/** The keyframes that glide a full-page capture through a screen of the given height/width ratio. */
 function scrollFor(screen: ScreenCapture, ratio: number) {
   return phoneScroll(ratio / (screen.height / screen.width));
 }
 
-/** A screen that shows a muted looping recording, or glides through a full-page capture. */
 function Screen({
   capture,
   video,
@@ -69,10 +65,6 @@ function Screen({
   );
 }
 
-/**
- * A device's soft shadow, drawn as a gradient under it. A blurred box-shadow on these big frames
- * cost the GPU ~100ms when a project opened (it is drawn fresh each time); a gradient is nearly free.
- */
 function DeviceShadow({ className }: { className: string }) {
   return (
     <span
@@ -82,18 +74,12 @@ function DeviceShadow({ className }: { className: string }) {
   );
 }
 
-/**
- * Clean device showcase: a desktop window and a tall phone side by side, both
- * scrolling through the live site, with the animated mascot. No labels or address bar.
- * Phones get the phone alone, large and portrait.
- */
 export default function DeviceShowcase({ project, className = "" }: { project: ProjectItem; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useSoloPlay(ref);
   const isPhone = useMediaQuery("(max-width: 639px)");
   const intro = project.intro;
 
-  // Start downloading the intro clip only once the showcase is within a screen or so of the viewport
   const [near, setNear] = useState(false);
   useEffect(() => {
     const el = ref.current;
@@ -112,7 +98,6 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
   }, [near]);
   const introSrc = (src: string) => (near ? src : undefined);
 
-  // Pause recordings while off-screen
   useEffect(() => {
     ref.current?.querySelectorAll("video").forEach((v) => {
       if (inView && v.src) v.play().catch(() => {});
@@ -132,7 +117,6 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
       } ${className}`}
     >
 
-      {/* Intro clip filling the whole showcase behind the phone (phones play it inside the phone instead) */}
       {intro && !isPhone && (
         <video
           src={introSrc(intro.desktop)}
@@ -146,7 +130,6 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
         />
       )}
 
-      {/* Desktop window (tablets and up) */}
       {project.desktopScreen && !intro && (
         <div className="absolute left-[5%] top-1/2 hidden w-[70%] -translate-y-1/2 transition-transform duration-500 ease-out group-hover:-translate-y-[calc(50%+4px)] sm:block">
         <DeviceShadow className="inset-x-[4%] top-[calc(100%-18px)] h-10" />
@@ -156,7 +139,6 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
             <span className="h-2 w-2 rounded-full bg-zinc-200" />
             <span className="h-2 w-2 rounded-full bg-zinc-200" />
           </div>
-          {/* Recordings are 16:9: match them so nothing gets cropped off the sides */}
           <div className={`${project.desktopVideo ? "aspect-video" : "aspect-[16/10]"} overflow-hidden`}>
             <Screen capture={project.desktopScreen} video={project.desktopVideo} ratio={DESKTOP_RATIO} delay={-5} alt={`${project.title} on desktop`} />
           </div>
@@ -167,7 +149,6 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
         </div>
       )}
 
-      {/* Full product demo with sound: inside the desktop window, or bottom-left on phones */}
       {project.demoVideo && (
         <DemoPlayer
           src={project.demoVideo}
@@ -177,12 +158,10 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
         />
       )}
 
-      {/* Phone: large and portrait on its own on phones, beside the desktop window on wider screens */}
       <div className={`${intro && isPhone ? "bg-black" : "bg-white"} relative aspect-[393/852] w-[62%] max-w-[300px] rounded-[14%/6.5%] isolate shadow-[0_0_0_6px_#18181b,0_0_0_7px_#52525b] transition-transform duration-500 ease-out sm:absolute sm:right-[6%] sm:top-1/2 sm:h-[88%] sm:w-auto sm:max-w-none sm:-translate-y-1/2 sm:group-hover:-translate-y-[calc(50%+6px)]`}>
         <DeviceShadow className="-z-10 inset-x-[6%] top-[calc(100%-6px)] h-9" />
         <div className="h-full w-full overflow-hidden rounded-[inherit]">
           {intro && isPhone ? (
-            // No poster: the clip starts from black, so nothing flashes before it plays
             <video
               src={introSrc(intro.mobile)}
               muted
@@ -199,7 +178,6 @@ export default function DeviceShowcase({ project, className = "" }: { project: P
         </div>
         <span aria-hidden="true" className="absolute left-1/2 top-[1.6%] h-[3.2%] w-[30%] -translate-x-1/2 rounded-full bg-zinc-900" />
 
-        {/* App icon, peeking over the phone's corner */}
         {project.icon && (
           // eslint-disable-next-line @next/next/no-img-element
           <img

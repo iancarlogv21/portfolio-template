@@ -1,5 +1,3 @@
-// components/AppMascots.tsx
-// A project's icon tile on the Projects page: its own icon (floating gently), or its first letter.
 "use client";
 
 import type { ProjectItem } from "@/data/projects";

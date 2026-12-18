@@ -1,6 +1,3 @@
-// app/sitemap.ts
-// Tells search engines which pages to index (served at /sitemap.xml).
-// The section pages give Google real pages it can list under the site (sitelinks).
 import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
 

@@ -1,5 +1,3 @@
-// app/experience/page.tsx
-// Its own address for search results and sharing: the portfolio with the Experience panel open.
 import type { Metadata } from "next";
 import PortfolioPage from "@/components/PortfolioPage";
 import { site } from "@/data/site";

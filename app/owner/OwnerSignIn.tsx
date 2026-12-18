@@ -1,4 +1,3 @@
-// app/owner/OwnerSignIn.tsx
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -38,7 +37,6 @@ export default function OwnerSignIn({ signedIn }: { signedIn: boolean }) {
       if (!res.ok) throw new Error(json.error ?? "Couldn't sign in.");
       setKey("");
       setState("done");
-      // A short beat on the check mark, then back to the portfolio
       setTimeout(() => router.push("/"), 1100);
     } catch (err) {
       setState("idle");
@@ -53,7 +51,6 @@ export default function OwnerSignIn({ signedIn }: { signedIn: boolean }) {
   return (
     <MotionConfig reducedMotion="user">
       <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-zinc-50 px-5 py-16 text-zinc-900">
-        {/* Soft light behind the card */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/3 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white blur-3xl"
@@ -74,7 +71,6 @@ export default function OwnerSignIn({ signedIn }: { signedIn: boolean }) {
           </Link>
 
           <div className="rounded-3xl border border-zinc-200/80 bg-white/80 p-7 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.18)] backdrop-blur-xl">
-            {/* Photo with a status badge */}
             <div className="relative mx-auto h-16 w-16">
               <motion.img
                 src={site.photo}

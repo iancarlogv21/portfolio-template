@@ -1,4 +1,3 @@
-// components/CommunityChat.tsx
 "use client";
 
 import {
@@ -43,9 +42,7 @@ import {
   type Profile,
 } from "@/lib/community";
 
-// City-level place from the visitor's IP (never an exact position)
 export type Place = { city: string | null; country: string | null; lat: number | null; lng: number | null };
-// `look` is the avatar picked for this viewer, unique among everyone online
 type Viewer = { key: string; nickname: string; seed: string; look: number; place: Place | null };
 type Typist = { nickname: string; seed: string; until: number };
 
@@ -53,7 +50,6 @@ const HISTORY = 60;
 const GROUP_GAP_MS = 5 * 60 * 1000;
 const ease = [0.22, 1, 0.36, 1] as const;
 
-// Black-and-white person avatar; `look` overrides the seed's default (used for viewers)
 function Avatar({ seed, look, size = 28, className = "" }: { seed: string; look?: number; size?: number; className?: string }) {
   if (isOwnerSeed(seed)) {
     return (
@@ -93,13 +89,10 @@ function dayLabel(iso: string) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
 }
 
-/* ---------- live presence ("N viewing now") ---------- */
-
 type PresenceMeta = { nickname: string; seed: string; place?: Place | null; exp?: number; pass?: string };
 
 const PASS_RENEW_MS = 2 * 60 * 1000;
 
-/** What we tell the others about ourselves. The owner needs a pass from the server; without one they're a guest. */
 async function presenceMeta(profile: Profile, key: string): Promise<PresenceMeta> {
   if (!isOwnerSeed(profile.seed)) return profile;
   try {
@@ -138,12 +131,10 @@ function usePresence(profile: Profile | null, place: Place | null) {
       if (!joined || !me) return;
       const mine = ++turn;
       const meta = await presenceMeta(me, myKey);
-      // Signed out (or changed) while asking for the pass: the newer call wins
       if (alive && mine === turn) await channel.track({ ...meta, place: meRef.current.place }).catch(() => {});
     };
     announceRef.current = announce;
 
-    // Owner connections the server has confirmed, and until when (this browser's clock)
     const confirmed = new Map<string, number>();
     const asked = new Set<string>();
     const confirm = async (key: string, { exp, pass }: PresenceMeta) => {
@@ -162,8 +153,6 @@ function usePresence(profile: Profile | null, place: Place | null) {
 
     const show = () => {
       const state = channel.presenceState<PresenceMeta>();
-      // One entry per person (the same visitor in several tabs counts once),
-      // sorted so every visitor's screen hands out the same avatars
       const people = new Map<string, { key: string; nickname: string; seed: string; place: Place | null }>();
       for (const [key, metas] of Object.entries(state)) {
         const meta = metas[0];
@@ -177,7 +166,6 @@ function usePresence(profile: Profile | null, place: Place | null) {
           people.set(seed, { key, nickname: isOwnerSeed(seed) ? OWNER_NAME : meta?.nickname ?? "Visitor", seed, place: meta?.place ?? null });
         }
       }
-      // The owner comes first, so their photo is never hidden behind the "+N"
       const list = [...people.values()].sort(
         (a, b) => Number(isOwnerSeed(b.seed)) - Number(isOwnerSeed(a.seed)) || a.seed.localeCompare(b.seed)
       );
@@ -193,7 +181,6 @@ function usePresence(profile: Profile | null, place: Place | null) {
     const renew = setInterval(() => {
       if (meRef.current.profile && isOwnerSeed(meRef.current.profile.seed)) void announce();
     }, PASS_RENEW_MS);
-    // Drops an owner entry whose pass ran out
     const sweep = setInterval(() => {
       const before = confirmed.size;
       for (const [key, until] of confirmed) if (until <= Date.now()) confirmed.delete(key);
@@ -209,7 +196,6 @@ function usePresence(profile: Profile | null, place: Place | null) {
     };
   }, [ready]);
 
-  // Update our presence when nickname/avatar or place changes
   useEffect(() => {
     meRef.current = { profile, place };
     announceRef.current();
@@ -217,8 +203,6 @@ function usePresence(profile: Profile | null, place: Place | null) {
 
   return viewers;
 }
-
-/* ---------- shared state (one presence connection per visitor) ---------- */
 
 type CommunityState = {
   enabled: boolean;
@@ -236,7 +220,6 @@ const CommunityContext = createContext<CommunityState>({
   toggle: () => {},
 });
 
-/** Wrap the page once; the top bar button reads from it. */
 export function CommunityProvider({ children }: { children: ReactNode }) {
   const enabled = useSyncExternalStore(
     () => () => {},
@@ -252,7 +235,6 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     return () => cancelAnimationFrame(id);
   }, [enabled]);
 
-  // Signed in or out in another tab: follow along by itself, without a refresh
   useEffect(() => {
     if (!enabled) return;
     const recheck = () =>
@@ -267,7 +249,6 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
     };
   }, [enabled]);
 
-  // Our own city-level place, shared with the others for the map
   const [place, setPlace] = useState<Place | null>(null);
   useEffect(() => {
     if (!enabled) return;
@@ -307,12 +288,8 @@ export function CommunityProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Most viewer faces shown side by side before the rest become "+N". */
 const MAX_FACES = 3;
 
-/* ---------- top bar button ---------- */
-
-// A face opens its space (18px: its width less the overlap) while it fades and grows in; the reverse as it leaves
 const faceMotion = {
   initial: { width: 0, opacity: 0, scale: 0.5 },
   animate: { width: 18, opacity: 1, scale: 1 },
@@ -320,8 +297,6 @@ const faceMotion = {
   transition: { duration: 0.5, ease },
 };
 
-/** The chat button of the top bar, with the faces of who is here: up to three and a "+N"
- *  (styles in components/home/home.css). */
 export function CommunityButton() {
   const { enabled, viewers, count, open, toggle } = useContext(CommunityContext);
   const smallPhone = useMediaQuery("(max-width: 420px)"); // room for two faces and the "+N"
@@ -359,8 +334,6 @@ export function CommunityButton() {
   );
 }
 
-/* ---------- chat panel ---------- */
-
 function ChatPanel({
   open,
   onClose,
@@ -379,7 +352,6 @@ function ChatPanel({
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const isWide = useMediaQuery("(min-width: 1024px)"); // room for the map beside the chat
-  // Phones: the chat fills the screen; keep it above the on-screen keyboard and stop the page behind from scrolling
   const [sheet, setSheet] = useState<{ height: number; bottom: number } | null>(null);
   useEffect(() => {
     if (!open || isDesktop) return;
@@ -432,7 +404,6 @@ function ChatPanel({
 
   const addMessage = useCallback((m: ChatMessage) => {
     setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m].slice(-HISTORY)));
-    // Message arrived → that person is no longer typing
     setTypists((prev) => {
       if (!prev[m.avatar_seed]) return prev;
       const next = { ...prev };
@@ -441,8 +412,6 @@ function ChatPanel({
     });
   }, []);
 
-  // The browser's back button (or the iPhone back swipe) closes the chat instead of leaving the page.
-  // Capture phase + stopImmediatePropagation: the page's own back handler (closes section pages) skips it.
   useEffect(() => {
     if (!open) return;
     window.history.pushState({ ...(window.history.state ?? {}), communityChat: true }, "");
@@ -455,7 +424,6 @@ function ChatPanel({
     window.addEventListener("popstate", onPop, { capture: true });
     return () => {
       window.removeEventListener("popstate", onPop, { capture: true });
-      // Closed with X / Esc: drop the extra history entry we added, without the page reacting to it
       if (!closedByBack && window.history.state?.communityChat) {
         const swallow = (e: PopStateEvent) => e.stopImmediatePropagation();
         window.addEventListener("popstate", swallow, { capture: true, once: true });
@@ -464,7 +432,6 @@ function ChatPanel({
     };
   }, [open, onClose]);
 
-  // Load history, then stream new messages + typing while open
   useEffect(() => {
     if (!open) return;
     const supabase = getSupabase();
@@ -511,7 +478,6 @@ function ChatPanel({
 
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    // Focus the box on desktop only: on phones it pops the keyboard mid-animation and the layout jumps
     const focus = setTimeout(() => {
       if (window.matchMedia("(min-width: 768px)").matches) inputRef.current?.focus();
     }, 350);
@@ -526,7 +492,6 @@ function ChatPanel({
     };
   }, [open, addMessage, onClose, scrollToBottom]);
 
-  // Follow new messages when already at the bottom
   const typingCount = Object.keys(typists).length;
   useEffect(() => {
     if (nearBottomRef.current) scrollToBottom();
@@ -555,7 +520,6 @@ function ChatPanel({
     e.preventDefault();
     const body = input.trim();
     if (!body || sending) return;
-    // Same filter as the server, so a blocked message gets its note right away
     const verdict = moderate(body);
     if (!verdict.ok) {
       setError(moderationMessage[verdict.reason]);
@@ -584,7 +548,6 @@ function ChatPanel({
   }
 
   function saveNick() {
-    // Empty or too short → give them a fresh default name
     const cleaned = cleanNickname(nickDraft);
     const allowed = moderate(cleaned).ok && cleaned.toLowerCase() !== OWNER_NAME.toLowerCase();
     if (cleaned.length >= NICK_MIN && !allowed) setError("That nickname isn't allowed. Here's a random one instead.");
@@ -594,7 +557,6 @@ function ChatPanel({
     setEditing(false);
   }
 
-  // Group consecutive messages from the same person; add day separators
   const rows = useMemo(
     () =>
       messages.map((m, i) => {
@@ -628,9 +590,6 @@ function ChatPanel({
       <AnimatePresence>
         {open && (
           <>
-            {/* The whole screen turns into one page with the chat on top; on wide
-                screens the map sits on the right. z above the top bar and the section pages.
-                Fully solid, so nothing from the page behind shows through (a blur would cost every frame). */}
             <motion.div
               key="backdrop"
               initial={{ opacity: 0 }}
@@ -641,7 +600,6 @@ function ChatPanel({
               className="fixed inset-0 z-[100002] transform-gpu bg-white will-change-[opacity] md:z-[100004] dark:bg-zinc-950"
             />
 
-            {/* Live map of where everyone is, in the space beside the chat (wide screens only) */}
             {isWide && (
             <motion.div
               key="map"
@@ -666,7 +624,6 @@ function ChatPanel({
               transition={{ duration: 0.35, ease }}
               className="fixed inset-x-0 bottom-0 z-[100003] transform-gpu flex h-[100dvh] bg-white md:bg-transparent dark:bg-zinc-950 md:dark:bg-transparent touch-manipulation flex-col overflow-hidden overscroll-contain md:top-[max(2rem,calc(50%-300px))] md:bottom-[max(2rem,calc(50%-300px))] md:left-[max(2rem,8vw)] md:right-auto md:z-[100005] md:h-auto md:w-[420px]"
             >
-              {/* Header */}
               <header className="flex items-center justify-between gap-3 px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] md:pt-2">
                 <div className="min-w-0">
                   <h2 className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">community chat</h2>
@@ -687,7 +644,6 @@ function ChatPanel({
                       </span>
                     )}
                   </div>
-                  {/* Phones: X (the browser's back button closes it too) */}
                   <button
                     type="button"
                     onClick={onClose}
@@ -696,7 +652,6 @@ function ChatPanel({
                   >
                     <X className="h-4 w-4" />
                   </button>
-                  {/* Desktop: no close button, just the way back */}
                   <button
                     type="button"
                     onClick={onClose}
@@ -710,12 +665,10 @@ function ChatPanel({
                 </div>
               </header>
 
-              {/* Where people are, compact (the big map shows beside the chat on wide screens) */}
               <div className="lg:hidden">
                 <PresenceChips people={viewers} messages={messages} me={me} mySeed={profile.seed} />
               </div>
 
-              {/* Messages */}
               <div className="relative min-h-0 flex-1">
                 <div
                   ref={listRef}
@@ -789,7 +742,6 @@ function ChatPanel({
                     </div>
                   )}
 
-                  {/* Typing indicator */}
                   <AnimatePresence>
                     {typingList.length > 0 && (
                       <motion.div
@@ -823,7 +775,6 @@ function ChatPanel({
                   </AnimatePresence>
                 </div>
 
-                {/* New messages pill */}
                 <AnimatePresence>
                   {unseen > 0 && (
                     <motion.button
@@ -841,9 +792,7 @@ function ChatPanel({
                 </AnimatePresence>
               </div>
 
-              {/* Composer */}
               <footer className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 md:pb-2">
-                {/* Why a message wasn't sent, right above the box */}
                 <AnimatePresence>
                   {error && (
                     <motion.div

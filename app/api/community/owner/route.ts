@@ -1,15 +1,9 @@
-// app/api/community/owner/route.ts
-//   POST { key }   → signs this browser in as the owner (chat under your own name); used by the /owner page
-//   GET ?logout    → signs out, then back to the home page
-// The key only travels in the request body, so it never lands in browser history or server logs.
-
 import { OWNER_COOKIE, OWNER_HINT_COOKIE, keyMatches, ownerToken } from "@/lib/chat-owner";
 
 export const runtime = "nodejs";
 
 const YEAR = 60 * 60 * 24 * 365;
 
-// Best-effort per-instance limit on sign-in attempts: 5 wrong keys per 15 minutes per IP
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILS = 5;
 const fails = new Map<string, number[]>();

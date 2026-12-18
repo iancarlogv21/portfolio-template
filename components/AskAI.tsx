@@ -1,4 +1,3 @@
-// components/AskAI.tsx
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
@@ -23,7 +22,6 @@ const GREETING: Message = {
     `Hi! I'm ${site.firstName}'s AI assistant, trained on their projects, tech stack, and background. Ask me anything about their work!`,
 };
 
-/** Turns bare URLs and emails into links; everything else stays plain text. */
 function Linkify({ text }: { text: string }) {
   const parts = text.split(/(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+)/g);
   return (
@@ -67,16 +65,13 @@ export default function AskAI() {
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  // Why a question wasn't sent (bad words or contact details), shown above the box
   const [notice, setNotice] = useState<string | null>(null);
   const composer = useAnimationControls();
 
-  // Keep the newest message in view
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [messages, isOpen]);
 
-  // Focus input on open, close on Escape
   useEffect(() => {
     if (!isOpen) return;
     inputRef.current?.focus();
@@ -88,7 +83,6 @@ export default function AskAI() {
   async function send(text: string) {
     const question = text.trim();
     if (!question || isLoading || chatFull) return;
-    // Same filter as the community chat (and the server), so the note shows right away
     const verdict = moderate(question);
     if (!verdict.ok) {
       setNotice(aiModerationMessage[verdict.reason]);
@@ -116,7 +110,6 @@ export default function AskAI() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Skip the canned greeting; the server only needs the real conversation.
         body: JSON.stringify({ messages: history.slice(1) }),
         signal: controller.signal,
       });
@@ -165,14 +158,12 @@ export default function AskAI() {
   }
 
   const showSuggestions = messages.length === 1 && !isLoading;
-  // Each chat holds a set number of questions; then it offers a fresh one
   const asked = messages.filter((m) => m.role === "user").length;
   const left = MAX_QUESTIONS - asked;
   const chatFull = left <= 0;
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Launcher */}
       <AnimatePresence>
         {!isOpen && (
           <motion.button
@@ -195,7 +186,6 @@ export default function AskAI() {
         )}
       </AnimatePresence>
 
-      {/* Chat panel */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -207,7 +197,6 @@ export default function AskAI() {
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className="fixed inset-x-3 bottom-3 z-99999 flex h-[min(600px,calc(100dvh-1.5rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-2xl shadow-black/15 dark:border-zinc-800/80 dark:bg-zinc-950 sm:inset-x-auto sm:right-5 sm:w-[380px] md:bottom-8 md:right-8"
           >
-            {/* Header */}
             <div className="flex items-center justify-between gap-3 border-b border-zinc-200/80 px-4 py-3 dark:border-zinc-800/80">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
@@ -244,7 +233,6 @@ export default function AskAI() {
               </div>
             </div>
 
-            {/* Messages */}
             <div
               ref={scrollRef}
               aria-live="polite"
@@ -324,7 +312,6 @@ export default function AskAI() {
               )}
             </div>
 
-            {/* Input */}
             <form
               onSubmit={onSubmit}
               className="border-t border-zinc-200/80 p-3 dark:border-zinc-800/80"

@@ -1,4 +1,3 @@
-// components/AllProjectsModal.tsx
 "use client";
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -19,18 +18,11 @@ interface AllProjectsModalProps {
   isOpen?: boolean;
   onClose?: () => void;
   initialCategory?: string;
-  /** Opens straight on this project's details page (from "Details" on the home page). */
   initialProjectId?: string | null;
 }
 
-// Projects with `showcase: true` are shown as big cards at the top; everything else is listed under "More projects"
 const isApp = (p: ProjectItem) => !!p.showcase;
 
-/**
- * Projects page. A light list (app rows with icons, then a plain text list of everything else),
- * so it stays smooth. Tapping a project opens its details page, the only place its
- * heavy preview (device showcase, recordings) loads.
- */
 export default function AllProjectsModal({
   isOpen,
   initialCategory = "all",
@@ -47,7 +39,6 @@ export default function AllProjectsModal({
   );
   const apps = filtered.filter(isApp);
   const rest = filtered.filter((p) => !isApp(p));
-  // Prev / next on the details page follow the order on the list
   const ordered = useMemo(() => [...filtered.filter(isApp), ...filtered.filter((p) => !isApp(p))], [filtered]);
   const openIndex = openId ? ordered.findIndex((p) => p.id === openId) : -1;
   const project = openIndex >= 0 ? ordered[openIndex] : null;
@@ -58,14 +49,12 @@ export default function AllProjectsModal({
   };
   const back = () => turnPage(() => setOpenId(null));
 
-  // Details start at the top; going back returns to where you were on the list
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     el.scrollTop = openId ? 0 : listScroll.current;
   }, [openId]);
 
-  // Esc goes back to the list
   useEffect(() => {
     if (!openId) return;
     const onKey = (e: KeyboardEvent) => {
@@ -82,7 +71,6 @@ export default function AllProjectsModal({
       <div className="section-page">
         <PageBackdrop />
 
-        {/* A fresh scroller per view, so the smooth scroller doesn't carry the old position over */}
         <div key={openId ?? "list"} ref={scrollRef} data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain px-6 pb-24 pt-8 md:pt-12 overflow-x-hidden">
           {project ? (
             <ProjectDetail
@@ -95,7 +83,6 @@ export default function AllProjectsModal({
             />
           ) : (
             <div className="page-column space-y-9">
-              {/* Page Title */}
               <header className="space-y-3">
                 <h2 className="font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100">projects</h2>
                 <p className="max-w-xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
@@ -103,7 +90,6 @@ export default function AllProjectsModal({
                 </p>
               </header>
 
-              {/* Filter chips */}
               <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {projectCategories.map((tab) => {
                   const count =
@@ -143,7 +129,6 @@ export default function AllProjectsModal({
                 </div>
               )}
 
-              {/* Featured: one card per line, icon first */}
               {apps.length > 0 && (
                 <section className="space-y-3">
                   <SectionHead label="Featured" count={apps.length} />
@@ -180,7 +165,6 @@ export default function AllProjectsModal({
                               {p.summary ?? shortDesc(p.desc)}
                             </p>
                             <div className="mt-3.5 flex items-center justify-between gap-3">
-                              {/* Logos give way first, so the arrow always stays inside the card */}
                               <div className="min-w-0 overflow-hidden p-px">
                                 <StackLogos stack={p.stack} max={4} />
                               </div>
@@ -197,7 +181,6 @@ export default function AllProjectsModal({
                 </section>
               )}
 
-              {/* Everything else: a plain text list */}
               {rest.length > 0 && (
                 <section>
                   <SectionHead label={apps.length > 0 ? "More projects" : "Projects"} count={rest.length} />
@@ -245,18 +228,15 @@ export default function AllProjectsModal({
   );
 }
 
-/** "2026 · Solo": when it was built and by whom (either part may be missing). */
 function meta(p: ProjectItem) {
   return [p.year, p.role].filter(Boolean).join(" · ");
 }
 
-/** Fallback when a project has no `summary`: its first sentence. */
 function shortDesc(desc: string) {
   const m = desc.match(/^.*?[.!?](\s|$)/);
   return (m ? m[0] : desc).trim();
 }
 
-/** "Shop — Inventory System" → "Shop"; "my-tool (Final Project)" → "my-tool". */
 function shortTitle(title: string) {
   return title.split(" — ")[0].replace(/\s*\(.*\)$/, "");
 }
@@ -292,7 +272,6 @@ function AppIcon({ project, className }: { project: ProjectItem; className: stri
   );
 }
 
-/** One project's page: live link up top, then its preview, highlights and stack. */
 function ProjectDetail({
   project,
   prev,
@@ -359,14 +338,12 @@ function ProjectDetail({
               <Code2 className="h-4 w-4" /> Code
             </a>
           )}
-          {/* Showcase projects already have the demo button on their preview */}
           {project.demoVideo && !project.showcase && (
             <DemoPlayer src={project.demoVideo} poster={project.demoPoster} title={project.title} className="!py-2" />
           )}
         </div>
       </header>
 
-      {/* The preview: only this one project's media loads */}
       {project.showcase ? (
         <DeviceShowcase project={project} />
       ) : (
@@ -399,7 +376,6 @@ function ProjectDetail({
         </section>
       )}
 
-      {/* Tech stack: the logos orbit the app icon (name on hover or tap) */}
       <section className="space-y-3">
         <DetailHead title="Built with" note={`${project.stack.length} ${project.stack.length === 1 ? "tool" : "tools"}`} />
         <motion.div
@@ -410,7 +386,6 @@ function ProjectDetail({
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="orbit relative mx-auto h-[300px] w-full max-w-md overflow-x-clip [--r:112px] sm:h-[380px] sm:[--r:150px]"
         >
-          {/* Rings */}
           <span
             aria-hidden="true"
             className="absolute left-1/2 top-1/2 h-[calc(var(--r)*2)] w-[calc(var(--r)*2)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-zinc-200 dark:border-zinc-800"
@@ -420,14 +395,11 @@ function ProjectDetail({
             className="absolute left-1/2 top-1/2 h-[calc(var(--r)*1.2)] w-[calc(var(--r)*1.2)] -translate-x-1/2 -translate-y-1/2 rounded-full border border-zinc-100 dark:border-zinc-900"
           />
 
-          {/* The app in the middle, its mascot moving as it does in the app */}
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            {/* Soft glow: a gradient, not a blur (a blur is redrawn whenever anything near it moves) */}
             <span aria-hidden="true" className="absolute -inset-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(24_24_27/0.1),transparent)] dark:bg-[radial-gradient(closest-side,rgb(255_255_255/0.08),transparent)]" />
             <AnimatedAppIcon project={project} className="relative h-20 w-20 rounded-[22px] shadow-lg sm:h-24 sm:w-24 sm:rounded-[26px]" />
           </div>
 
-          {/* The logos, kept upright while the ring turns */}
           <ul className="orbit-spin absolute inset-0">
             {project.stack.map((name, i) => {
               const angle = (i / project.stack.length) * 360 - 90;
@@ -505,7 +477,6 @@ function ProjectDetail({
         </dl>
       )}
 
-      {/* Previous / next project */}
       {prev.id !== project.id && (
         <nav className="flex justify-between gap-4 border-t border-zinc-200 pt-5 pb-16 dark:border-zinc-800">
           {[

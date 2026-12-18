@@ -1,7 +1,3 @@
-// app/owner/page.tsx
-// The owner's sign-in for the community chat (chat under your own name and photo).
-// Not linked anywhere and hidden from search engines.
-
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { OWNER_COOKIE, isOwnerToken } from "@/lib/chat-owner";

@@ -1,5 +1,4 @@
-// components/home/font.ts
-// The typeface of the home page and the top bar (the section pages keep theirs). Any Google font works.
+// To change the typeface, swap in any font from next/font/google.
 import { Schibsted_Grotesk } from "next/font/google";
 
 export const homeFont = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-home" });

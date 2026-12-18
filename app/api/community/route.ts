@@ -1,7 +1,3 @@
-// app/api/community/route.ts
-// Receives community chat messages, validates and cleans them, then saves them
-// with the Supabase secret key (visitors can't write to the table directly).
-
 import { createClient } from "@supabase/supabase-js";
 import { lookupGeo, placeLabel, vercelGeo, type Geo } from "@/lib/ph-geo";
 import { isOwnerRequest, isReservedIdentity } from "@/lib/chat-owner";
@@ -14,7 +10,6 @@ const NICK_MIN = 2;
 const NICK_MAX = 20;
 const BODY_MAX = 280;
 
-// Best-effort per-instance rate limits
 const MIN_GAP_MS = 3000; // at most one message every 3 seconds
 const WINDOW_MS = 10 * 60 * 1000;
 const WINDOW_LIMIT = 15; // and 15 messages per 10 minutes
@@ -84,14 +79,11 @@ export async function POST(request: Request) {
   if (!seed || !body) {
     return Response.json({ error: "Message can't be empty." }, { status: 400 });
   }
-  // Swearing, slurs, sexual words and contact details are never sent (checked on the raw text)
   for (const text of [String(payload.body), owner ? "" : String(payload.nickname)]) {
     const verdict = moderate(text);
     if (!verdict.ok) return Response.json({ error: moderationMessage[verdict.reason] }, { status: 400 });
   }
 
-  // Location: ipwho.is first (more accurate for PH home internet), Vercel's geo headers as fallback.
-  // Shown as "City, CC" (e.g. "Quezon City, PH").
   const geo: Geo | null = (await lookupGeo(ip)) ?? vercelGeo(request);
   const country = geo?.country && /^[A-Z]{2}$/.test(geo.country) ? geo.country : null;
   const city = geo ? placeLabel(geo)?.slice(0, 60) ?? null : null;

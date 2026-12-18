@@ -1,4 +1,3 @@
-// components/DemoPlayer.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -6,10 +5,6 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Play, X } from "lucide-react";
 
-/**
- * "Watch demo" pill that opens the full product video (with sound and controls)
- * in a full-screen lightbox. Esc or a click outside closes it.
- */
 export default function DemoPlayer({
   src,
   poster,
@@ -32,8 +27,6 @@ export default function DemoPlayer({
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    // Everything behind the lightbox rests while it is open: the page's looping animations
-    // (data-demo-open, see globals.css) and the muted preview recordings. Only the demo plays.
     const root = document.documentElement;
     root.setAttribute("data-demo-open", "");
     const paused: HTMLVideoElement[] = [];
@@ -82,7 +75,6 @@ export default function DemoPlayer({
                 role="dialog"
                 aria-modal="true"
                 aria-label={`${title} demo video`}
-                // No backdrop blur: blurring the whole page behind (redone every frame) was what made opening lag
                 className="demo-lightbox fixed inset-0 z-[100010] flex items-center justify-center bg-zinc-950/90 p-4 sm:p-10"
               >
                 <motion.div
@@ -90,7 +82,6 @@ export default function DemoPlayer({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 12 }}
                   transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  // The video starts once the box has settled, so decoding never competes with the animation
                   onAnimationComplete={(def) => {
                     const v = videoRef.current;
                     if (v && (def as { opacity?: number }).opacity === 1 && v.paused) v.play().catch(() => {});

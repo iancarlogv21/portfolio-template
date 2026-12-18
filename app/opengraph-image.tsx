@@ -1,6 +1,3 @@
-// app/opengraph-image.tsx
-// Link preview image (LinkedIn, Messenger, X, etc.), generated at build time.
-
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";

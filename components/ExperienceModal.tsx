@@ -1,4 +1,3 @@
-// components/ExperienceModal.tsx
 "use client";
 
 import React, { useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
@@ -73,7 +72,6 @@ function TimelineEntry({
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="relative pl-14"
     >
-      {/* Node on the line */}
       <span
         aria-hidden="true"
         className={`absolute left-0 top-3 flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 ${
@@ -165,8 +163,6 @@ function TimelineEntry({
 
 const lineClass = "absolute bottom-0 left-[19px] top-0 w-px origin-top bg-zinc-900 dark:bg-zinc-100";
 
-/** The timeline's line, filling as you scroll. Browsers with scroll-driven animations run it
-    themselves (exp-line in globals.css), with no JavaScript per frame; others use the version below. */
 function TimelineFill(props: { scroller: RefObject<HTMLDivElement | null>; list: RefObject<HTMLDivElement | null> }) {
   const native = useSyncExternalStore(
     () => () => {},
@@ -183,7 +179,6 @@ function ScriptedFill({ scroller, list }: { scroller: RefObject<HTMLDivElement |
     offset: ["start 70%", "end 70%"],
   });
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
-  // Own GPU layer: the line only stretches, instead of being drawn again each frame
   return <motion.span aria-hidden="true" style={{ scaleY: progress, willChange: "transform" }} className={lineClass} />;
 }
 
@@ -226,7 +221,6 @@ function ExperienceContent() {
   return (
     <div ref={scrollRef} data-page-scroll className="relative flex-1 overflow-y-auto overscroll-contain px-6 pb-24 pt-8 md:pt-12">
       <div className="page-column space-y-8">
-        {/* Header */}
         <div className="space-y-4">
           <div className="space-y-1">
             <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Archive</span>
@@ -236,11 +230,9 @@ function ExperienceContent() {
             <p className="font-mono text-xs text-zinc-500">Complete professional and academic history.</p>
           </div>
 
-          {/* Quick stats */}
           <div className="grid grid-cols-3 gap-2 sm:max-w-md">
             {[
               { value: String(timeline.length), label: "Milestones" },
-              // Same count as the Projects page, so it grows on its own with every new project
               { value: String(portfolioItems.length), label: "Projects" },
               { value: span, label: "Journey" },
             ].map((s) => (
@@ -255,7 +247,6 @@ function ExperienceContent() {
           </div>
         </div>
 
-        {/* Filters + expand toggle (sticky while scrolling) */}
         <div className="sticky -top-8 z-20 -mx-6 flex items-center justify-between gap-3 border-b border-zinc-200/70 bg-(--bg) px-6 py-3 md:-top-12 md:mx-0 md:rounded-2xl md:border md:px-3 dark:border-zinc-800/70">
           <div className="flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {chips.map((chip) => {
@@ -300,9 +291,7 @@ function ExperienceContent() {
           </button>
         </div>
 
-        {/* Timeline */}
         <div ref={listRef} className="exp-list relative">
-          {/* Track + animated fill */}
           <span aria-hidden="true" className="absolute bottom-0 left-[19px] top-0 w-px bg-zinc-200 dark:bg-zinc-800" />
           <TimelineFill scroller={scrollRef} list={listRef} />
 

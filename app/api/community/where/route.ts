@@ -1,8 +1,3 @@
-// app/api/community/where/route.ts
-// Locations for the community chat's map. Only city-level places, never exact positions.
-//   GET                → the visitor's own approximate place (from their IP, like chat messages)
-//   GET ?q=Quezon City → map coordinates for a Philippine city name (for recent messages)
-
 import { PH_SUBDIVISIONS } from "@/data/ph-provinces";
 import { clientIp, lookupGeo, placeLabel, vercelGeo } from "@/lib/ph-geo";
 
@@ -16,7 +11,6 @@ const num = (v: string | null | undefined) => {
 };
 
 async function myPlace(request: Request): Promise<Place> {
-  // Same source as chat messages, so the map and the message labels agree
   const geo = (await lookupGeo(clientIp(request))) ?? vercelGeo(request);
   if (!geo) return { city: null, country: null, lat: null, lng: null };
   const country = geo.country && /^[A-Z]{2}$/.test(geo.country) ? geo.country : null;
@@ -28,13 +22,11 @@ async function myPlace(request: Request): Promise<Place> {
   };
 }
 
-// City name → coordinates, cached per server instance (OpenStreetMap asks callers to cache)
 const cityCache = new Map<string, { lat: number; lng: number } | null>();
 
 async function cityCoords(name: string) {
   const key = name.toLowerCase();
   if (cityCache.has(key)) return cityCache.get(key) ?? null;
-  // A province code label (e.g. "Cebu") geocodes fine too
   const query = PH_SUBDIVISIONS[name.toUpperCase()] ?? name;
   try {
     const res = await fetch(

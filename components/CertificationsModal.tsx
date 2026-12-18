@@ -1,4 +1,3 @@
-// components/CertificationsModal.tsx
 "use client";
 
 import React, { useEffect } from "react";
@@ -13,15 +12,7 @@ interface CertificationsModalProps {
   onClose?: () => void;
 }
 
-/**
- * The Certifications page. Unlike the other full pages, it is not a fixed panel with its own
- * scroll box: it takes the home page's place in the layout (the home page is taken out while it
- * is open) and the whole browser page scrolls, the scrolling browsers make smoothest.
- */
 export default function CertificationsModal({ isOpen }: CertificationsModalProps) {
-  // Card lift: a card rises only when the mouse moves onto it (data-lift), never because it slid
-  // under a still mouse while scrolling. While the page scrolls, the lifted card stays up as long
-  // as the mouse is still over it and drops once it has moved away, so nothing jumps up and down.
   useEffect(() => {
     if (!isOpen) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -71,7 +62,6 @@ export default function CertificationsModal({ isOpen }: CertificationsModalProps
               </span>
               <h2 className="font-mono text-xl font-bold text-zinc-900 dark:text-zinc-100">certifications</h2>
             </div>
-            {/* Verified badges on Credly (set site.credly in data/site.ts) */}
             {site.credly && (
               <a
                 href={site.credly}

@@ -1,7 +1,3 @@
-// components/PresenceMap.tsx
-// "Where everyone is": a live dot map of the Philippines beside the community chat.
-// Solid pulsing dots = people online now, rings = people who chatted in the last 24 hours,
-// visitors from other countries are listed under the map. City-level only, from IP.
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -27,8 +23,6 @@ type Abroad = { code: string; name: string; online: number; recent: number };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CACHE_KEY = "community-city-coords-v1";
-
-/* ---------- city name → coordinates (cached in the browser, fetched one at a time) ---------- */
 
 function readCache(): Record<string, [number, number]> {
   try {
@@ -72,7 +66,6 @@ function useCityCoords(names: string[]) {
             });
           }
         } catch {}
-        // OpenStreetMap allows about one lookup per second
         await new Promise((res) => setTimeout(res, 1100));
       }
     })();
@@ -84,8 +77,6 @@ function useCityCoords(names: string[]) {
   return coords;
 }
 
-/* ---------- gather places from presence + recent messages ---------- */
-
 const regionName = (() => {
   try {
     const d = new Intl.DisplayNames(["en"], { type: "region" });
@@ -95,7 +86,6 @@ const regionName = (() => {
   }
 })();
 
-/** Current time, refreshed every minute (kept out of render so React stays pure). */
 function useNow() {
   const [now, setNow] = useState(0);
   useEffect(() => {
@@ -136,7 +126,6 @@ function usePlaces(people: PersonAt[], messages: ChatMessage[], me: Place | null
       return a;
     };
 
-    // Someone online without a place (older page still open) → use their latest message's place
     const lastSaid = new Map<string, Place>();
     for (const m of messages) lastSaid.set(m.avatar_seed, { city: m.city, country: m.country, lat: null, lng: null });
 
@@ -159,7 +148,6 @@ function usePlaces(people: PersonAt[], messages: ChatMessage[], me: Place | null
       }
     }
 
-    // Recent chatters (people, not messages), skipping anyone already counted as online
     for (const m of recentMsgs) {
       if (!m.country || onlineSeeds.has(m.avatar_seed)) continue;
       if (m.country === "PH" && m.city) {
@@ -200,8 +188,6 @@ function usePlaces(people: PersonAt[], messages: ChatMessage[], me: Place | null
 const describe = (s: { online: number; recent: number }) =>
   [s.online ? `${s.online} online` : null, s.recent ? `${s.recent} chatted today` : null].filter(Boolean).join(" · ");
 
-/* ---------- the big map (desktop, beside the chat) ---------- */
-
 export function PresenceMap({
   people,
   messages,
@@ -222,7 +208,6 @@ export function PresenceMap({
 
   return (
     <div className="flex flex-col items-center gap-8 xl:flex-row xl:items-center xl:gap-12">
-      {/* Map */}
       <div
         className="relative h-[min(52vh,440px)] xl:h-[min(70vh,620px)]"
         style={{ aspectRatio: `${PH_MAP.width} / ${PH_MAP.height}` }}
@@ -234,7 +219,6 @@ export function PresenceMap({
         >
           <path d={PH_DOTS_PATH} className="pmap-reveal fill-zinc-300 dark:fill-zinc-700" />
 
-          {/* Faint lines from everyone else to you */}
           {mine &&
             placed
               .filter((s) => s !== mine && s.online > 0)
@@ -254,7 +238,6 @@ export function PresenceMap({
                 );
               })}
 
-          {/* Chatted today: hollow rings */}
           {placed
             .filter((s) => s.online === 0)
             .map((s) => (
@@ -268,7 +251,6 @@ export function PresenceMap({
               />
             ))}
 
-          {/* Online now: solid dot with two soft pulses */}
           {placed
             .filter((s) => s.online > 0)
             .map((s) => (
@@ -286,7 +268,6 @@ export function PresenceMap({
             ))}
         </svg>
 
-        {/* Hover targets + labels (HTML, so text stays crisp at any size) */}
         {placed.map((s) => (
           <button
             key={`t-${s.key}`}
@@ -337,7 +318,6 @@ export function PresenceMap({
         </AnimatePresence>
       </div>
 
-      {/* Side notes */}
       <div className="w-[min(100%,260px)] space-y-5">
         <div>
           <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
@@ -416,8 +396,6 @@ export function PresenceMap({
     </div>
   );
 }
-
-/* ---------- compact row (phones and tablets, inside the chat) ---------- */
 
 export function PresenceChips({
   people,

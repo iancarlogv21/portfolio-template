@@ -1,8 +1,3 @@
-// app/api/community/owner/presence/route.ts
-// Lets "viewing now" show the owner only when it really is them.
-//   POST { key }           → signed-in owner only: a short-lived pass for that one connection
-//   GET ?key=&exp=&pass=   → other visitors' browsers check a pass here
-
 import { isOwnerRequest, presencePass, presencePassValid } from "@/lib/chat-owner";
 
 export const runtime = "nodejs";
@@ -28,6 +23,5 @@ export async function GET(request: Request) {
   const exp = Number(q.get("exp"));
   const left = exp - Date.now();
   const ok = KEY.test(key) && left > 0 && left <= LIFETIME_MS && presencePassValid(key, exp, q.get("pass") ?? "");
-  // Time left instead of a clock time, so a visitor's wrong clock doesn't matter
   return Response.json({ left: ok ? left : 0 }, { headers });
 }
